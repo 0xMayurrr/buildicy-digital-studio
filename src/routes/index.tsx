@@ -1,28 +1,78 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowDown, ArrowUpRight, X } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { SiteFooter } from "../components/SiteFooter";
+import { SiteHeader } from "../components/SiteHeader";
+import ParticleRays from "../components/ParticleRays";
 import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  Menu,
-  X,
-} from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+  BUILDICY_PRODUCTS,
+  BUSINESS_VERTICALS,
+  CAPABILITY_AREAS,
+  SITE_META,
+  type BusinessVertical,
+  type ProductItem,
+} from "../data/buildicy";
 
-type ServiceCard = {
-  title: string;
-  category: string;
-  image: string;
-  imageAlt: string;
-  summary: string;
-  detail: string;
-};
+const COLLABORATED_BRAND_LOGOS: Array<{
+  id: string;
+  name: string;
+  src: string;
+  icon?: string;
+  wide?: boolean;
+  lightReady?: boolean;
+}> = [
+  {
+    id: "kumaraguru",
+    name: "Kumaraguru Institution",
+    src: "/images/brands/kumaraguru.svg",
+    wide: true,
+  },
+  {
+    id: "j-impact",
+    name: "J-Impact",
+    src: "/images/brands/j-impact.png",
+    wide: true,
+    lightReady: true,
+  },
+  {
+    id: "oru-box",
+    name: "Oru Box",
+    src: "/images/products/orubox-wordmark.png",
+    icon: "/images/products/orubox-icon.png",
+    wide: true,
+  },
+  {
+    id: "markee",
+    name: "Markee",
+    src: "/images/products/markee.svg",
+  },
+  {
+    id: "bizzbrain",
+    name: "BizzBrain",
+    src: "/images/products/bizzbrain.svg",
+    wide: true,
+  },
+  {
+    id: "neighbor",
+    name: "Neighbor",
+    src: "/images/products/neibour.svg",
+  },
+  {
+    id: "ai-voice-crm",
+    name: "AI Voice CRM",
+    src: "/images/products/ai-voice-crm.svg",
+    wide: true,
+  },
+];
+
+const BRAND_LOGO_ROWS = [
+  COLLABORATED_BRAND_LOGOS,
+  [
+    ...COLLABORATED_BRAND_LOGOS.slice(3),
+    ...COLLABORATED_BRAND_LOGOS.slice(0, 3),
+  ],
+];
+import { moveMagnet, resetMagnet } from "../lib/motion";
 
 type LenisController = {
   raf: (time: number) => void;
@@ -30,135 +80,111 @@ type LenisController = {
   scrollTo: (target: number, options?: { duration?: number }) => void;
 };
 
-const cards: ServiceCard[] = [
-  {
-    title: "Digital marketing",
-    category: "MAKE EVERY CLICK COUNT",
-    image: "/images/digital-growth.webp",
-    imageAlt: "Sculptural orange glass forms rising in a warm spotlight",
-    summary: "A sharper signal in a very busy feed.",
-    detail:
-      "Thoughtful digital marketing starts with a clear point of view. Buildicy brings strategy, creative, and channel thinking into one connected plan for your business.",
+const VERTICAL_MEDIA: Record<BusinessVertical["id"], { src: string; alt: string }> = {
+  entro: {
+    src: "/images/vertical-entro.jpg",
+    alt: "ENTRO AI Growth System visual featuring AI platform",
   },
-  {
-    title: "Social campaigns",
-    category: "SHOW UP WITH PURPOSE",
-    image: "/images/social-campaigns.webp",
-    imageAlt: "A smartphone in a vivid lime-green campaign set",
-    summary: "Content with a reason to exist.",
-    detail:
-      "Build a consistent presence with ideas shaped for the platforms your audience already uses. The focus is clear communication, useful content, and a voice people can recognize.",
+  buildtech: {
+    src: "/images/vertical-buildtech.jpg",
+    alt: "BuildTech custom software, web platforms, and digital systems visual",
   },
-  {
-    title: "Web development",
-    category: "MAKE IT WORK BEAUTIFULLY",
-    image: "/images/web-experiences.webp",
-    imageAlt: "A silver laptop displaying an abstract blue website design",
-    summary: "Useful websites, built to move.",
-    detail:
-      "From first structure to final detail, Buildicy creates web experiences that feel considered, load clearly, and make the next step easy to understand.",
+  organization: {
+    src: "/images/vertical-organization.jpg",
+    alt: "Organization Solutions team collaboration and enterprise platform visual",
   },
-  {
-    title: "Digital experiences",
-    category: "A BETTER FIRST IMPRESSION",
-    image: "/images/brand-systems.webp",
-    imageAlt: "Cream and terracotta paper forms arranged as an editorial system",
-    summary: "Every detail working in the same direction.",
-    detail:
-      "A strong digital presence is more than a page on a screen. Bring structure, visual consistency, and useful journeys together across the places customers meet your business.",
+  edutech: {
+    src: "/images/vertical-edutech.jpg",
+    alt: "Buildicy EduTech students and creators learning together",
   },
+};
+
+const INTRO_SEGMENTS: Array<{ text: string; accent?: boolean }> = [
+  { text: "Buildicy is a" },
+  { text: "multi-dimensional technology ecosystem", accent: true },
+  { text: "bringing together" },
   {
-    title: "AI automation",
-    category: "MAKE ROOM FOR BETTER WORK",
-    image: "/images/ai-automation.webp",
-    imageAlt: "Connected polished metal spheres with one amber glass node",
-    summary: "Less repetitive work. More room to think.",
-    detail:
-      "Thoughtful automation connects the repeatable parts of a business without making the experience feel robotic. Find the right tasks to simplify, then build a flow around them.",
+    text: "AI Growth Systems, Custom Software, Dedicated Development Teams, and EduTech",
+    accent: true,
   },
+  { text: "under one unified vision. We connect" },
+  { text: "innovation, engineering, and education", accent: true },
   {
-    title: "Content strategy",
-    category: "IDEAS THAT KEEP MOVING",
-    image: "/images/content-studio.webp",
-    imageAlt: "An analog camera on a bright yellow acrylic display block",
-    summary: "A clear story, carried across channels.",
-    detail:
-      "Useful content begins with a clear message. Buildicy helps shape what to say, where it belongs, and how each piece supports a consistent digital presence.",
+    text: "to create meaningful technology experiences, empower businesses, transform ideas into digital possibilities, and prepare the next generation for a technology-driven future. Built around",
+  },
+  { text: "continuous innovation and collaboration,", accent: true },
+  {
+    text: "Buildicy brings together diverse technology capabilities to shape what comes next.",
   },
 ];
 
-const services = [
-  "Digital marketing",
-  "Web development",
-  "AI automation",
-  "Connected workflows",
-  "Digital strategy",
-  "Sustainable growth",
-];
-
-const menuLinks = [
-  { href: "#home", label: "Home" },
-  { href: "#services", label: "Services" },
-  { href: "#contact", label: "Contact" },
-];
-
-const capabilityRows = [
-  ["DIGITAL MARKETING", "A CLEARER SIGNAL", "GROWTH, WITH INTENT", "STRATEGY FIRST"],
-  ["WEB DEVELOPMENT", "BUILT FOR PEOPLE", "GOOD IDEAS, BUILT WELL", "MADE TO MOVE"],
-  ["AI AUTOMATION", "LESS BUSYWORK", "SMARTER SYSTEMS", "HUMAN BY DESIGN"],
-  ["DIGITAL STRATEGY", "TEST. LEARN. GROW.", "A LITTLE MORE FOCUS", "BETTER CONNECTED"],
-];
+const INTRO_WORDS = INTRO_SEGMENTS.flatMap((segment) =>
+  segment.text.split(" ").map((word) => ({
+    word,
+    accent: Boolean(segment.accent),
+  })),
+);
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Buildicy — Digital, built with intent" },
+      { title: "Buildicy — AI-Powered Products & Software Systems" },
       {
         name: "description",
         content:
-          "Digital marketing, web development, and AI automation for businesses ready to move forward.",
+          "Buildicy is the parent technology company building AI-powered products, intelligent systems, custom software, and education initiatives.",
       },
-      { property: "og:title", content: "Buildicy — Digital, built with intent" },
+      {
+        property: "og:title",
+        content: "Buildicy — AI-Powered Products & Software Systems",
+      },
       {
         property: "og:description",
         content:
-          "Digital marketing, web development, and AI automation for businesses ready to move forward.",
+          "Home of ENTRO (AI Growth System), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, BuildTech, Organization Solutions, and EduTech.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://buildicy.com/" }],
   }),
   component: Home,
 });
 
-function moveMagnet(event: ReactPointerEvent<HTMLElement>) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  const x = event.clientX - bounds.left - bounds.width / 2;
-  const y = event.clientY - bounds.top - bounds.height / 2;
-  event.currentTarget.style.transform = `translate3d(${x * 0.14}px, ${y * 0.14}px, 0)`;
-}
-
-function resetMagnet(event: ReactPointerEvent<HTMLElement>) {
-  event.currentTarget.style.transform = "translate3d(0, 0, 0)";
-}
-
 function Home() {
   const [headerInverted, setHeaderInverted] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSkill, setActiveSkill] = useState(0);
-  const [selectedCard, setSelectedCard] = useState<ServiceCard | null>(null);
-  const [formMessage, setFormMessage] = useState("");
+  const [activeCapability, setActiveCapability] = useState(0);
+  const [activeProductSlide, setActiveProductSlide] = useState(0);
+  const [isProductPaused, setIsProductPaused] = useState(false);
+  const [introLitCount, setIntroLitCount] = useState(0);
+  const [selectedVertical, setSelectedVertical] =
+    useState<BusinessVertical | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
+    null,
+  );
+  const [particleCount, setParticleCount] = useState(7500);
+
   const skillsSectionRef = useRef<HTMLElement | null>(null);
   const skillsListRef = useRef<HTMLUListElement | null>(null);
+  const introSectionRef = useRef<HTMLElement | null>(null);
+  const productsRef = useRef<HTMLElement | null>(null);
   const galleryRef = useRef<HTMLElement | null>(null);
   const marqueeRowsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const workCardRefs = useRef<Array<HTMLElement | null>>([]);
   const lenisRef = useRef<LenisController | null>(null);
+
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setParticleCount(3500);
+    }
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let active = true;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let frameId = 0;
     let controller: LenisController | null = null;
 
@@ -191,22 +217,38 @@ function Home() {
   }, []);
 
   useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let frameId = 0;
 
     const updateScrollEffects = () => {
       frameId = 0;
 
-      const gallery = galleryRef.current;
-      if (gallery) {
-        const bounds = gallery.getBoundingClientRect();
-        const headerLine = 104;
-        const overLight = bounds.top < headerLine && bounds.bottom > headerLine;
-        setHeaderInverted((current) => (current === overLight ? current : overLight));
+      const headerLine = 104;
+      const productsBounds = productsRef.current?.getBoundingClientRect();
+      const galleryBounds = galleryRef.current?.getBoundingClientRect();
+      const overProducts = Boolean(
+        productsBounds &&
+          productsBounds.top < headerLine &&
+          productsBounds.bottom > headerLine,
+      );
+      const overGallery = Boolean(
+        galleryBounds &&
+          galleryBounds.top < headerLine &&
+          galleryBounds.bottom > headerLine,
+      );
+      const overLight = overProducts || overGallery;
+      setHeaderInverted((current) =>
+        current === overLight ? current : overLight,
+      );
 
-        const travel = Math.max(1, bounds.height + window.innerHeight);
+      const gallery = galleryRef.current;
+      if (gallery && galleryBounds) {
+        const travel = Math.max(1, galleryBounds.height + window.innerHeight);
         const progress = Math.max(
           0,
-          Math.min(1, (window.innerHeight - bounds.top) / travel),
+          Math.min(1, (window.innerHeight - galleryBounds.top) / travel),
         );
         const distance = (progress - 0.5) * 124;
         marqueeRowsRef.current.forEach((row, index) => {
@@ -216,16 +258,59 @@ function Home() {
         });
       }
 
+      const intro = introSectionRef.current;
+      if (intro) {
+        if (reducedMotion) {
+          setIntroLitCount(INTRO_WORDS.length);
+        } else {
+          const bounds = intro.getBoundingClientRect();
+          const start = window.innerHeight * 0.85;
+          const end = window.innerHeight * 0.25;
+          const progress = Math.max(
+            0,
+            Math.min(1, (start - bounds.top) / Math.max(1, start - end + bounds.height * 0.35)),
+          );
+          const nextCount = Math.round(progress * INTRO_WORDS.length);
+          setIntroLitCount((current) =>
+            current === nextCount ? current : nextCount,
+          );
+        }
+      }
+
       const section = skillsSectionRef.current;
       if (section) {
         const bounds = section.getBoundingClientRect();
         const travel = Math.max(1, bounds.height - window.innerHeight);
         const progress = Math.max(0, Math.min(1, -bounds.top / travel));
-        const lastIndex = services.length - 1;
-        skillsListRef.current?.style.setProperty("--skill-progress", `${progress}`);
-        setActiveSkill((current) => {
+        const lastIndex = CAPABILITY_AREAS.length - 1;
+        skillsListRef.current?.style.setProperty(
+          "--skill-progress",
+          `${progress}`,
+        );
+        setActiveCapability((current) => {
           const next = Math.round(progress * lastIndex);
           return current === next ? current : next;
+        });
+      }
+
+      if (!reducedMotion) {
+        workCardRefs.current.forEach((card, index) => {
+          if (!card) return;
+          const nextCard = workCardRefs.current[index + 1];
+          if (!nextCard) {
+            card.style.transform = "scale(1)";
+            return;
+          }
+          const nextRect = nextCard.getBoundingClientRect();
+          const overlap = Math.max(
+            0,
+            Math.min(
+              1,
+              (window.innerHeight - nextRect.top) / (window.innerHeight * 0.78),
+            ),
+          );
+          const scale = 1 - overlap * 0.045;
+          card.style.transform = `scale(${scale.toFixed(4)})`;
         });
       }
     };
@@ -247,7 +332,7 @@ function Home() {
   }, []);
 
   useEffect(() => {
-    if (!selectedCard) return;
+    if (!selectedVertical && !selectedProduct) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -255,7 +340,10 @@ function Home() {
       document.querySelector<HTMLElement>(".project-dialog")?.focus();
     }, 40);
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedCard(null);
+      if (event.key === "Escape") {
+        setSelectedVertical(null);
+        setSelectedProduct(null);
+      }
     };
 
     window.addEventListener("keydown", closeOnEscape);
@@ -264,14 +352,35 @@ function Home() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [selectedCard]);
+  }, [selectedVertical, selectedProduct]);
 
-  const submitContactForm = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setFormMessage(
-      "This preview is not connected yet, so your message has not been sent.",
-    );
+  const handleHeroTitleMove = (event: ReactPointerEvent<HTMLHeadingElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.transform = `perspective(900px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
   };
+
+  const handleHeroTitleLeave = (event: ReactPointerEvent<HTMLHeadingElement>) => {
+    event.currentTarget.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+  };
+
+  useEffect(() => {
+    if (
+      isProductPaused ||
+      selectedProduct ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveProductSlide((curr) => (curr + 1) % BUILDICY_PRODUCTS.length);
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [isProductPaused, selectedProduct]);
+
+  const activeProduct = BUILDICY_PRODUCTS[activeProductSlide] ?? BUILDICY_PRODUCTS[0]!;
 
   const scrollToTop = () => {
     if (lenisRef.current) {
@@ -286,342 +395,485 @@ function Home() {
     });
   };
 
-  const closeMenu = () => setMenuOpen(false);
-
   return (
     <main className="site-shell">
-      <header className={`site-header${headerInverted ? " is-inverted" : ""}`}>
-        <a className="brand-wordmark" href="#home" aria-label="Buildicy home">
-          buildicy<span>.</span>
-        </a>
+      <SiteHeader inverted={headerInverted} />
 
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {menuLinks.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span>{menuOpen ? "Close" : "Menu"}</span>
-          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
-
-        <div
-          className={`mobile-menu${menuOpen ? " is-open" : ""}`}
-          id="mobile-menu"
-          aria-hidden={!menuOpen}
-        >
-          <span className="eyebrow mobile-menu__eyebrow">MOVE WITH INTENT</span>
-          <nav aria-label="Mobile navigation">
-            {menuLinks.map((link, index) => (
-              <a
-                key={link.href}
-                href={link.href}
-                tabIndex={menuOpen ? 0 : -1}
-                onClick={closeMenu}
-              >
-                <span>0{index + 1}</span>
-                {link.label}
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-            ))}
-          </nav>
-          <p>Digital marketing · Web development · AI automation</p>
-        </div>
-      </header>
-
+      {/* 1. HERO SECTION */}
       <section className="hero-section" id="home" aria-labelledby="hero-title">
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+          }}
+        >
+          <ParticleRays
+            color="#7c3aed"
+            particleColor="#d8b4fe"
+            angle={0}
+            spread={1.05}
+            length={1.05}
+            intensity={0.95}
+            speed={3.2}
+            rippleSpeed={1.6}
+            particleCount={particleCount}
+            sparkle={1}
+            rippleStrength={1}
+            intro={true}
+          />
+        </div>
+        <span className="hero-glow-orb" aria-hidden="true" />
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow">INDEPENDENT DIGITAL AGENCY</p>
-          <h1 className="hero-title" id="hero-title">
-            Buildicy
+          <p className="eyebrow hero-eyebrow">
+            BUILDICY · PARENT TECHNOLOGY COMPANY
+          </p>
+          <h1
+            className="hero-title"
+            id="hero-title"
+            aria-label="Buildicy"
+            onPointerMove={handleHeroTitleMove}
+            onPointerLeave={handleHeroTitleLeave}
+          >
+            {"Buildicy".split("").map((char, idx) => (
+              <span
+                key={`hero-char-${idx}`}
+                className="hero-jump-char"
+                aria-hidden="true"
+                style={{
+                  ["--char-index" as string]: idx,
+                }}
+              >
+                {char}
+              </span>
+            ))}
           </h1>
           <p className="hero-subtitle">
-            DIGITAL MARKETING. WEB DEVELOPMENT. AI AUTOMATION.
-            <br />
-            <span>Good ideas, built to go further.</span>
+            <span>
+              The central technology company building products, delivering
+              digital solutions, and shaping future-ready education.
+            </span>
           </p>
         </div>
 
         <div className="hero-baseline">
-          <a className="scroll-cue" href="#work">
+          <a className="scroll-cue" href="#verticals">
             <span>Scroll to explore</span>
             <span className="circle-icon" aria-hidden="true">
               <ArrowDown />
             </span>
           </a>
-          <span className="hero-baseline__note">A STUDIO FOR WHAT'S NEXT</span>
+
         </div>
         <span className="hero-grain" aria-hidden="true" />
       </section>
 
-      <section className="work-section" id="work" aria-labelledby="work-heading">
+      {/* 2. STICKY STACKED VERTICALS (FLOLAPO SCROLL STACKING) */}
+      <section
+        className="work-section"
+        id="verticals"
+        aria-labelledby="verticals-heading"
+      >
         <div className="work-intro page-gutter">
-          <p className="eyebrow">A FEW WAYS WE MOVE THINGS FORWARD</p>
-          <h2 className="section-title" id="work-heading">
-            Built to make
+          <p className="eyebrow eyebrow--accent">BUSINESS ECOSYSTEM</p>
+          <h2 className="section-title" id="verticals-heading">
+            Our verticals.
             <br />
-            <span>an impression.</span>
+            <span>One architecture.</span>
           </h2>
           <p className="work-intro__note">
-            A connected mix of digital marketing, web, and automation.
+            From ENTRO as our AI Growth System to BuildTech, Organization
+            Solutions, and EduTech.
           </p>
         </div>
 
         <div className="work-stack">
-          {cards.map((card, index) => (
-            <div className="work-card-shell" key={card.title}>
-              <button
-                className={`work-card work-card--${index + 1}`}
-                type="button"
-                style={{ zIndex: index + 1 }}
-                onClick={() => setSelectedCard(card)}
-                aria-label={`Open ${card.title} details`}
+          {BUSINESS_VERTICALS.map((vertical, index) => {
+            const media = VERTICAL_MEDIA[vertical.id];
+            return (
+              <div
+                className="work-card-shell"
+                key={vertical.id}
+                style={{
+                  zIndex: index + 1,
+                  ["--card-index" as string]: index,
+                }}
               >
-                <img
-                  className="work-card__image"
-                  src={card.image}
-                  alt={card.imageAlt}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                />
-                <span className="work-card__wash" aria-hidden="true" />
-                <span className="work-card__topline">
-                  <span>0{index + 1} / 0{cards.length}</span>
-                  <span>{card.category}</span>
-                </span>
-                <span className="work-card__title">{card.title}</span>
-                <span className="work-card__bottomline">
-                  <span className="work-card__dash" aria-hidden="true" />
-                  <span>EXPLORE THE APPROACH</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </span>
-              </button>
-            </div>
-          ))}
+                <Link
+                  className={`work-card work-card--${index + 1}`}
+                  to={vertical.destinationHref}
+                  ref={(el) => {
+                    workCardRefs.current[index] = el;
+                  }}
+                  aria-label={`Open ${vertical.name} page`}
+                >
+                  <img
+                    className="work-card__image"
+                    src={media.src}
+                    alt={media.alt}
+                    style={{ viewTransitionName: `vertical-hero-${vertical.id}` }}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchPriority={index === 0 ? "high" : "low"}
+                  />
+                  <span className="work-card__wash" aria-hidden="true" />
+
+                  <span className="work-card__topline">
+                    <span>
+                      {vertical.index} / 0{BUSINESS_VERTICALS.length}
+                    </span>
+                    <span>{vertical.shortTag}</span>
+                  </span>
+
+                  <span className="work-card__center">
+                    <span className="work-card__title">{vertical.name}</span>
+                    <span className="work-card__subtitle">
+                      {vertical.headline}
+                    </span>
+                  </span>
+
+                  <span className="work-card__bottomline">
+                    <span className="work-card__dash" aria-hidden="true" />
+                    <span>EXPLORE THE VERTICAL</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </Link>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      <section className="intro-section page-gutter" aria-labelledby="intro-heading">
-        <p className="eyebrow">ONE CONNECTED DIGITAL PRESENCE</p>
+      {/* 3. EDITORIAL COMPANY STATEMENT */}
+      <section
+        className="intro-section page-gutter"
+        ref={introSectionRef}
+        aria-labelledby="intro-heading"
+      >
+        <p className="eyebrow eyebrow--accent">WHO BUILDICY IS</p>
         <h2 className="sr-only" id="intro-heading">
-          A thoughtful approach to digital growth
+          Buildicy parent technology company positioning
         </h2>
         <p className="intro-copy">
-          We bring <span>smart marketing</span>, useful websites, and thoughtful
-          automation together — so your business can spend less time getting
-          stuck and more time moving forward.
+          {INTRO_WORDS.map((item, idx) => (
+            <span
+              key={`${item.word}-${idx}`}
+              className={`intro-word${item.accent ? " is-accent" : ""}${
+                idx < introLitCount ? " is-lit" : ""
+              }`}
+            >
+              {item.word}
+              {idx < INTRO_WORDS.length - 1 ? "\u00A0" : ""}
+            </span>
+          ))}
         </p>
-        <a
+        <Link
           className="pill-link magnetic-link"
-          href="#contact"
+          to="/founders"
           onPointerMove={moveMagnet}
           onPointerLeave={resetMagnet}
         >
-          Let's talk <ArrowUpRight aria-hidden="true" />
-        </a>
+          Our story &amp; leadership <ArrowUpRight aria-hidden="true" />
+        </Link>
       </section>
 
+      {/* 4. OUR PRODUCTS — CLEAN EDITORIAL SHOWCASE */}
+      <section
+        className="products-section page-gutter"
+        id="products"
+        ref={productsRef}
+        aria-labelledby="products-heading"
+        onMouseEnter={() => setIsProductPaused(true)}
+        onMouseLeave={() => setIsProductPaused(false)}
+      >
+        <div className="products-inner">
+          <div className="products-header">
+            <h2 className="section-title" id="products-heading">
+              Our products.
+            </h2>
+          </div>
+
+          <div className="product-ref-stage" key={activeProduct.id}>
+            <div className="product-ref-left">
+              <div className="product-ref-glow" aria-hidden="true" />
+              <div className="product-ref-logo-row">
+                {activeProduct.icon && (
+                  <img
+                    src={activeProduct.icon}
+                    alt={`${activeProduct.name} icon`}
+                    className="product-ref-icon"
+                    decoding="async"
+                  />
+                )}
+                {activeProduct.logo ? (
+                  <img
+                    src={activeProduct.logo}
+                    alt={`${activeProduct.name} logo`}
+                    className="product-ref-logo"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="product-ref-wordmark-fallback">
+                    {activeProduct.name}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="product-ref-right">
+              <span className="product-ref-index">
+                {activeProduct.index} / 0{BUILDICY_PRODUCTS.length}
+              </span>
+
+              <h3 className="product-ref-headline">
+                {activeProduct.name}
+                <span className="accent-italic">{activeProduct.tagline}</span>
+              </h3>
+
+              <p className="product-ref-desc">{activeProduct.description}</p>
+
+              <div className="product-ref-actions">
+                <Link className="product-ref-cta" to="/contact">
+                  <span>Enquire about {activeProduct.name}</span>
+                  <ArrowUpRight aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. PINNED SCROLL-SCRUBBED CAPABILITIES */}
       <section
         className="skills-section"
-        id="services"
+        id="what-we-build"
         ref={skillsSectionRef}
-        aria-label="Buildicy services"
+        aria-label="What Buildicy builds"
       >
         <div className="skills-pin">
           <div className="skills-heading">
-            <span className="eyebrow">WHAT WE BRING TO THE TABLE</span>
+            <span className="eyebrow eyebrow--accent">WHAT WE BUILD</span>
             <span className="skill-counter" aria-live="polite">
-              0{activeSkill + 1} <span>/</span> 0{services.length}
+              0{activeCapability + 1} <span>/</span> 0{CAPABILITY_AREAS.length}
             </span>
           </div>
           <div className="skills-window">
-            <ul className="skills-list" ref={skillsListRef}>
-              {services.map((service, index) => (
+            <ul
+              className="skills-list"
+              ref={skillsListRef}
+              style={{
+                ["--skill-count" as string]: Math.max(
+                  1,
+                  CAPABILITY_AREAS.length - 1,
+                ),
+              }}
+            >
+              {CAPABILITY_AREAS.map((cap, index) => (
                 <li
-                  className={index === activeSkill ? "is-active" : ""}
-                  key={service}
+                  className={index === activeCapability ? "is-active" : ""}
+                  key={cap.index}
                 >
-                  {service}
+                  {cap.shortTitle}
                 </li>
               ))}
             </ul>
           </div>
-          <p className="skills-footnote">A GOOD FIT, BUILT AROUND YOUR GOALS</p>
+          <p className="skills-footnote">ENGINEERED FOR REAL-WORLD SCALE</p>
         </div>
       </section>
 
+      {/* 6. LIGHT PAPER CONTRAST MARQUEE + PORTFOLIO LINK */}
       <section
         className="proof-section"
-        id="proof-light"
+        id="work"
         ref={galleryRef}
         aria-labelledby="proof-heading"
       >
         <div className="proof-heading page-gutter">
-          <p className="eyebrow">ONE CONNECTED SYSTEM</p>
+          <p className="eyebrow">PARTNERSHIPS &amp; COLLABORATIONS</p>
           <h2 className="proof-title" id="proof-heading">
-            Different disciplines.
+            Collaborated
             <br />
-            <span>One direction.</span>
+            <span>with brands.</span>
           </h2>
         </div>
-        <div className="capability-marquee" aria-label="Buildicy capabilities">
-          {capabilityRows.map((row, index) => (
-            <div className="marquee-mask" key={row[0]}>
+
+        <div
+          className="capability-marquee capability-marquee--logos"
+          aria-label="Collaborated brands and ecosystem products"
+        >
+          {BRAND_LOGO_ROWS.map((row, index) => (
+            <div className="marquee-mask" key={`brand-row-${index}`}>
               <div
                 className={`marquee-track marquee-track--${index + 1}`}
                 ref={(element) => {
                   marqueeRowsRef.current[index] = element;
                 }}
-                aria-hidden="true"
               >
-                {[...row, ...row].map((phrase, phraseIndex) => (
-                  <span className="marquee-word" key={`${phrase}-${phraseIndex}`}>
-                    {phrase}
-                    <span className="marquee-star" aria-hidden="true">
-                      ✳
-                    </span>
-                  </span>
+                {[...row, ...row].map((brand, brandIndex) => (
+                  <div
+                    className={`brand-logo-tile${brand.wide ? " brand-logo-tile--wide" : ""}`}
+                    key={`${brand.id}-${brandIndex}`}
+                  >
+                    {brand.icon ? (
+                      <img
+                        src={brand.icon}
+                        alt=""
+                        aria-hidden="true"
+                        className="brand-logo-tile__icon"
+                        loading="lazy"
+                      />
+                    ) : null}
+                    <img
+                      src={brand.src}
+                      alt={brand.name}
+                      className={`brand-logo-tile__img${brand.lightReady ? " brand-logo-tile__img--light-ready" : ""}`}
+                      loading="lazy"
+                    />
+                  </div>
                 ))}
               </div>
             </div>
           ))}
         </div>
-        <p className="proof-caption page-gutter">
-          Digital marketing <span>·</span> Web development <span>·</span> AI
-          automation
-        </p>
-      </section>
 
-      <section className="contact-section page-gutter" id="contact">
-        <div className="contact-copy">
-          <p className="eyebrow">HAVE A GOOD ONE IN MIND?</p>
-          <h2 className="contact-title">
-            Let's make
-            <br />
-            <span>it happen.</span>
-          </h2>
-          <p className="contact-note">
-            Tell us what you're working on. We can start with the big picture,
-            or a small thing that needs fixing.
-          </p>
+        <div className="proof-caption page-gutter">
+          <div>
+            600 Students at Kumaraguru Institution <span className="sep">·</span>{" "}
+            ENTRO AI Agency <span className="sep">·</span> BuildTech{" "}
+            <span className="sep">·</span> Organization Solutions
+          </div>
           <a
-            className="contact-email-link"
-            href="#contact-form"
-            onPointerMove={moveMagnet}
-            onPointerLeave={resetMagnet}
+            className="proof-portfolio-link"
+            href={SITE_META.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            Start a conversation <ArrowUpRight aria-hidden="true" />
+            Custom software &amp; client work on portfolio.buildicy.com
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
-
-        <form className="contact-form" id="contact-form" onSubmit={submitContactForm}>
-          <p className="eyebrow">A QUICK NOTE</p>
-          <label htmlFor="contact-name">Your name</label>
-          <input
-            id="contact-name"
-            name="name"
-            autoComplete="name"
-            placeholder="What should we call you?"
-            required
-          />
-          <label htmlFor="contact-email">Your email</label>
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="Where can we reach you?"
-            required
-          />
-          <label htmlFor="contact-brief">A little about it</label>
-          <textarea
-            id="contact-brief"
-            name="brief"
-            rows={3}
-            placeholder="The idea, the challenge, the question…"
-            required
-          />
-          <div className="form-disclaimer">
-            <span className="status-dot" aria-hidden="true" />
-            Front-end demo — messages aren't delivered yet.
-          </div>
-          <button
-            className="form-submit magnetic-link"
-            type="submit"
-            onPointerMove={moveMagnet}
-            onPointerLeave={resetMagnet}
-          >
-            Send a note <ArrowRight aria-hidden="true" />
-          </button>
-          {formMessage && (
-            <p className="form-status" role="status">
-              {formMessage}
-            </p>
-          )}
-        </form>
       </section>
 
-      <footer className="site-footer page-gutter">
-        <button
-          className="back-top"
-          type="button"
-          onClick={scrollToTop}
-          aria-label="Back to top"
-          onPointerMove={moveMagnet}
-          onPointerLeave={resetMagnet}
-        >
-          <ArrowUp aria-hidden="true" />
-        </button>
-        <p>© Buildicy. Made to move.</p>
-        <span className="footer-social-note">SOCIAL LINKS COMING SOON</span>
-      </footer>
+      <SiteFooter onBackToTop={scrollToTop} />
 
-      {selectedCard && (
+      {/* VERTICAL DETAIL MODAL */}
+      {selectedVertical && (
         <div className="project-overlay">
           <button
             className="project-overlay__backdrop"
             type="button"
-            aria-label="Close service details"
-            onClick={() => setSelectedCard(null)}
+            aria-label="Close vertical details"
+            onClick={() => setSelectedVertical(null)}
           />
           <div
             className="project-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label={`${selectedCard.title} details`}
+            aria-label={`${selectedVertical.name} details`}
             tabIndex={-1}
           >
             <button
               className="dialog-close"
               type="button"
-              aria-label="Close service details"
-              onClick={() => setSelectedCard(null)}
+              aria-label="Close vertical details"
+              onClick={() => setSelectedVertical(null)}
             >
               <X aria-hidden="true" />
             </button>
-            <img src={selectedCard.image} alt={selectedCard.imageAlt} />
+
+            <img
+              src={VERTICAL_MEDIA[selectedVertical.id].src}
+              alt={VERTICAL_MEDIA[selectedVertical.id].alt}
+            />
+
             <div className="project-dialog__body">
-              <p className="eyebrow">{selectedCard.category}</p>
-              <h2>{selectedCard.title}</h2>
-              <p className="project-dialog__summary">{selectedCard.summary}</p>
-              <p className="project-dialog__detail">{selectedCard.detail}</p>
-              <a
-                className="pill-link"
-                href="#contact"
-                onClick={() => setSelectedCard(null)}
+              <p className="eyebrow eyebrow--accent">
+                {selectedVertical.shortTag}
+              </p>
+              <h2>{selectedVertical.name}</h2>
+              <p className="project-dialog__summary">
+                {selectedVertical.summary}
+              </p>
+              <p className="project-dialog__detail">
+                {selectedVertical.ecosystemRole}
+              </p>
+              <ul className="project-dialog__points">
+                {selectedVertical.highlights.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              {selectedVertical.isExternal ? (
+                <a
+                  className="pill-link pill-link--primary"
+                  href={selectedVertical.destinationHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {selectedVertical.destinationLabel}{" "}
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  className="pill-link pill-link--primary"
+                  to={selectedVertical.destinationHref}
+                  onClick={() => setSelectedVertical(null)}
+                >
+                  {selectedVertical.destinationLabel}{" "}
+                  <ArrowUpRight aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PRODUCT DETAIL MODAL */}
+      {selectedProduct && (
+        <div className="project-overlay">
+          <button
+            className="project-overlay__backdrop"
+            type="button"
+            aria-label="Close product details"
+            onClick={() => setSelectedProduct(null)}
+          />
+          <div
+            className="project-dialog"
+            style={{ gridTemplateColumns: "1fr", maxWidth: "640px" }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${selectedProduct.name} details`}
+            tabIndex={-1}
+          >
+            <button
+              className="dialog-close"
+              type="button"
+              aria-label="Close product details"
+              onClick={() => setSelectedProduct(null)}
+            >
+              <X aria-hidden="true" />
+            </button>
+
+            <div className="project-dialog__body">
+              <p className="eyebrow eyebrow--accent">
+                {selectedProduct.index} · {selectedProduct.category}
+              </p>
+              <h2>{selectedProduct.name}</h2>
+              <p className="project-dialog__summary">
+                {selectedProduct.tagline}
+              </p>
+              <p className="project-dialog__detail">
+                {selectedProduct.description}
+              </p>
+              <Link
+                className="pill-link pill-link--primary"
+                to="/contact"
+                onClick={() => setSelectedProduct(null)}
               >
-                Talk about your project <ArrowUpRight aria-hidden="true" />
-              </a>
+                Enquire about {selectedProduct.name}{" "}
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>

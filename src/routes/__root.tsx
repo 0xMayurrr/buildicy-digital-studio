@@ -13,21 +13,57 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Buildicy",
+  url: "https://buildicy.com",
+  logo: "https://buildicy.com/images/logo.png",
+  description:
+    "Buildicy is a technology company building intelligent products, custom software systems, organizational solutions, and education technology initiatives.",
+  sameAs: ["https://portfolio.buildicy.com", "https://entro.buildicy.com"],
+  subOrganization: [
+    {
+      "@type": "Organization",
+      name: "ENTRO",
+      description: "Buildicy's AI Growth System for intelligent enquiry management and business growth.",
+      url: "https://entro.buildicy.com",
+    },
+    {
+      "@type": "Organization",
+      name: "BuildTech",
+      url: "https://buildicy.com/verticals#buildtech",
+    },
+    {
+      "@type": "Organization",
+      name: "Buildicy Organization Solutions",
+      url: "https://buildicy.com/verticals#organization",
+    },
+    {
+      "@type": "Organization",
+      name: "Buildicy EduTech",
+      url: "https://buildicy.com/verticals#edutech",
+    },
+  ],
+};
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+        <p className="eyebrow eyebrow--accent mb-3">404 · ROUTE NOT FOUND</p>
+        <h1 className="font-display text-7xl uppercase text-foreground">
+          Page not found
+        </h1>
+        <p className="mt-4 text-sm text-muted-foreground">
+          The page you&apos;re looking for doesn&apos;t exist or has been moved.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+        <div className="mt-7 flex justify-center gap-3">
+          <Link to="/" className="pill-link pill-link--primary">
             Go home
+          </Link>
+          <Link to="/" hash="verticals" className="pill-link">
+            Explore verticals
           </Link>
         </div>
       </div>
@@ -46,10 +82,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          This page didn&apos;t load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Something went wrong on our end. You can try refreshing or head back
+          home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -57,14 +94,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="pill-link pill-link--primary"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <a href="/" className="pill-link">
             Go home
           </a>
         </div>
@@ -75,34 +109,32 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Buildicy — Digital, built with intent" },
+      { name: "theme-color", content: "#09070f" },
+      { title: "Buildicy — Intelligent Products & Software Systems" },
       {
         name: "description",
         content:
-          "Buildicy brings digital marketing, web development, and AI automation together to move your business forward.",
+          "Buildicy is a technology company building intelligent products, custom software systems, organizational solutions, and education technology initiatives.",
       },
       { name: "author", content: "Buildicy" },
-      { property: "og:title", content: "Buildicy — Digital, built with intent" },
+      {
+        property: "og:title",
+        content: "Buildicy — Intelligent Products & Software Systems",
+      },
       {
         property: "og:description",
         content:
-          "Digital marketing, web development, and AI automation for businesses ready to move forward.",
+          "Central corporate identity for Buildicy and its ecosystem: ENTRO, BuildTech, Organization Solutions, EduTech, and Portfolio.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Buildicy" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",
@@ -111,9 +143,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Six+Caps&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Poppins:wght@300;400;500;600;700&family=Six+Caps&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(organizationSchema),
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -141,7 +179,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );

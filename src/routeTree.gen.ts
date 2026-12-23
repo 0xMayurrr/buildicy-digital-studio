@@ -10,33 +10,142 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FoundersRouteImport } from './routes/founders'
+import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as WorkRouteImport } from './routes/work'
+import { Route as VerticalsAiGrowthSystemsRouteImport } from './routes/verticals/ai-growth-systems'
+import { Route as VerticalsCustomSoftwareRouteImport } from './routes/verticals/custom-software'
+import { Route as VerticalsDedicatedTeamsRouteImport } from './routes/verticals/dedicated-teams'
+import { Route as VerticalsEdutechRouteImport } from './routes/verticals/edutech'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FoundersRoute = FoundersRouteImport.update({
+  id: '/founders',
+  path: '/founders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsightsRoute = InsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkRoute = WorkRouteImport.update({
+  id: '/work',
+  path: '/work',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerticalsAiGrowthSystemsRoute =
+  VerticalsAiGrowthSystemsRouteImport.update({
+    id: '/verticals/ai-growth-systems',
+    path: '/verticals/ai-growth-systems',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const VerticalsCustomSoftwareRoute = VerticalsCustomSoftwareRouteImport.update({
+  id: '/verticals/custom-software',
+  path: '/verticals/custom-software',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerticalsDedicatedTeamsRoute = VerticalsDedicatedTeamsRouteImport.update({
+  id: '/verticals/dedicated-teams',
+  path: '/verticals/dedicated-teams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerticalsEdutechRoute = VerticalsEdutechRouteImport.update({
+  id: '/verticals/edutech',
+  path: '/verticals/edutech',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
+  '/insights': typeof InsightsRoute
+  '/work': typeof WorkRoute
+  '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
+  '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
+  '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
+  '/verticals/edutech': typeof VerticalsEdutechRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
+  '/insights': typeof InsightsRoute
+  '/work': typeof WorkRoute
+  '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
+  '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
+  '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
+  '/verticals/edutech': typeof VerticalsEdutechRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/founders': typeof FoundersRoute
+  '/insights': typeof InsightsRoute
+  '/work': typeof WorkRoute
+  '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
+  '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
+  '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
+  '/verticals/edutech': typeof VerticalsEdutechRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contact'
+    | '/founders'
+    | '/insights'
+    | '/work'
+    | '/verticals/ai-growth-systems'
+    | '/verticals/custom-software'
+    | '/verticals/dedicated-teams'
+    | '/verticals/edutech'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contact'
+    | '/founders'
+    | '/insights'
+    | '/work'
+    | '/verticals/ai-growth-systems'
+    | '/verticals/custom-software'
+    | '/verticals/dedicated-teams'
+    | '/verticals/edutech'
+  id:
+    | '__root__'
+    | '/'
+    | '/contact'
+    | '/founders'
+    | '/insights'
+    | '/work'
+    | '/verticals/ai-growth-systems'
+    | '/verticals/custom-software'
+    | '/verticals/dedicated-teams'
+    | '/verticals/edutech'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactRoute: typeof ContactRoute
+  FoundersRoute: typeof FoundersRoute
+  InsightsRoute: typeof InsightsRoute
+  WorkRoute: typeof WorkRoute
+  VerticalsAiGrowthSystemsRoute: typeof VerticalsAiGrowthSystemsRoute
+  VerticalsCustomSoftwareRoute: typeof VerticalsCustomSoftwareRoute
+  VerticalsDedicatedTeamsRoute: typeof VerticalsDedicatedTeamsRoute
+  VerticalsEdutechRoute: typeof VerticalsEdutechRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +157,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/founders': {
+      id: '/founders'
+      path: '/founders'
+      fullPath: '/founders'
+      preLoaderRoute: typeof FoundersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insights': {
+      id: '/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof InsightsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work': {
+      id: '/work'
+      path: '/work'
+      fullPath: '/work'
+      preLoaderRoute: typeof WorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verticals/ai-growth-systems': {
+      id: '/verticals/ai-growth-systems'
+      path: '/verticals/ai-growth-systems'
+      fullPath: '/verticals/ai-growth-systems'
+      preLoaderRoute: typeof VerticalsAiGrowthSystemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verticals/custom-software': {
+      id: '/verticals/custom-software'
+      path: '/verticals/custom-software'
+      fullPath: '/verticals/custom-software'
+      preLoaderRoute: typeof VerticalsCustomSoftwareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verticals/dedicated-teams': {
+      id: '/verticals/dedicated-teams'
+      path: '/verticals/dedicated-teams'
+      fullPath: '/verticals/dedicated-teams'
+      preLoaderRoute: typeof VerticalsDedicatedTeamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verticals/edutech': {
+      id: '/verticals/edutech'
+      path: '/verticals/edutech'
+      fullPath: '/verticals/edutech'
+      preLoaderRoute: typeof VerticalsEdutechRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactRoute: ContactRoute,
+  FoundersRoute: FoundersRoute,
+  InsightsRoute: InsightsRoute,
+  WorkRoute: WorkRoute,
+  VerticalsAiGrowthSystemsRoute: VerticalsAiGrowthSystemsRoute,
+  VerticalsCustomSoftwareRoute: VerticalsCustomSoftwareRoute,
+  VerticalsDedicatedTeamsRoute: VerticalsDedicatedTeamsRoute,
+  VerticalsEdutechRoute: VerticalsEdutechRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
