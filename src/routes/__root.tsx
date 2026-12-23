@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { VisitorTracker } from "../components/VisitorTracker";
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -179,6 +180,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <VisitorTracker />
       <Outlet />
     </QueryClientProvider>
   );
