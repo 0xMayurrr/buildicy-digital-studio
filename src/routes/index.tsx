@@ -125,27 +125,76 @@ const INTRO_WORDS = INTRO_SEGMENTS.flatMap((segment) =>
   })),
 );
 
+const homeFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What does Buildicy do?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Buildicy is a parent technology company founded in February 2026 that brings together AI Growth Systems (ENTRO), independent AI products (Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM), Custom Software Development (BuildTech), Dedicated Development Teams, Digital Marketing, and EduTech.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What is ENTRO by Buildicy?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "ENTRO (entro.buildicy.com) is Buildicy's AI Growth System — an AI-powered business growth platform that helps businesses manage incoming enquiries, qualify leads, automate follow-ups, recover missed opportunities, and convert more enquiries into customers across Starter, Growth, and Scale packages.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What products has Buildicy built?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Buildicy builds ENTRO (AI Growth Systems) alongside independent products including Oru Box, Markee, BizzBrain, Neighbor, and AI Voice CRM.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What are Buildicy's business verticals?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Buildicy operates four core verticals: AI Growth Systems (entro.buildicy.com), Custom Software Development (portfolio.buildicy.com), EduTech (edtech.buildicy.com, including training 600+ students at Kumaraguru Institution and Grades 8–12 online coding), and Dedicated Development Teams (org.buildicy.com).",
+      },
+    },
+  ],
+};
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Buildicy — AI-Powered Products & Software Systems" },
+      { title: "Buildicy — AI Growth Systems, Products & Software Systems" },
       {
         name: "description",
         content:
-          "Buildicy is the parent technology company building AI-powered products, intelligent systems, custom software, and education initiatives.",
+          "Buildicy is a technology company building ENTRO AI Growth Systems, Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, custom software, dedicated teams, and EduTech.",
       },
       {
         property: "og:title",
-        content: "Buildicy — AI-Powered Products & Software Systems",
+        content: "Buildicy — AI Growth Systems, Products & Software Systems",
       },
       {
         property: "og:description",
         content:
-          "Home of ENTRO (AI Growth System), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, BuildTech, Organization Solutions, and EduTech.",
+          "Home of ENTRO (AI Growth System), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, Custom Software, Dedicated Teams, and EduTech.",
       },
+      { property: "og:url", content: "https://buildicy.com/" },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "https://buildicy.com/" }],
+    links: [
+      { rel: "canonical", href: "https://buildicy.com/" },
+      { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLMs.txt" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(homeFaqSchema),
+      },
+    ],
   }),
   component: Home,
 });

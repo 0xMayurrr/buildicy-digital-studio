@@ -3,10 +3,13 @@ import {
   Activity,
   Database,
   Download,
+  Flame,
   Globe,
   Lock,
   Mail,
+  MousePointer2,
   RefreshCw,
+  Thermometer,
   Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -22,6 +25,7 @@ import {
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { escapeCsvCell } from "../lib/analytics-client";
+import { scoreTier } from "../lib/engagement-tracker";
 import type {
   AdminStatsResponse,
   BreakdownItem,
@@ -559,6 +563,104 @@ function AdminDashboardPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+            <div className="admin-panel">
+              <div className="admin-panel__head">
+                <h2 className="admin-panel__title">
+                  <Thermometer aria-hidden="true" /> Lead Scoring
+                </h2>
+                <span className="admin-empty" style={{ fontSize: "11px" }}>
+                  Ranked by engagement across all pages
+                </span>
+              </div>
+              {!stats || stats.leadScores.length === 0 ? (
+                <p className="admin-empty">No engagement data yet. Visitors need to spend time on pages for scores to appear.</p>
+              ) : (
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Visitor</th>
+                        <th>Score</th>
+                        <th>Tier</th>
+                        <th>Pages Visited</th>
+                        <th>Time Spent</th>
+                        <th>Last Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.leadScores.map((entry) => (
+                        <tr key={entry.visitorId}>
+                          <td className="admin-table__nowrap" style={{ fontFamily: "monospace", fontSize: "11px", opacity: 0.7 }}>
+                            {entry.visitorId.slice(0, 14)}…
+                          </td>
+                          <td>
+                            <div className="admin-score-bar">
+                              <div
+                                className={`admin-score-bar__fill admin-score-bar__fill--${entry.tier}`}
+                                style={{ width: `${entry.totalScore}%` }}
+                              />
+                              <span>{entry.totalScore}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`admin-tier admin-tier--${entry.tier}`}>
+                              {entry.tier === "hot" && <Flame aria-hidden="true" />}
+                              {entry.tier === "warm" && <Thermometer aria-hidden="true" />}
+                              {entry.tier === "cold" && <Activity aria-hidden="true" />}
+                              {entry.tier.toUpperCase()}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: "11px" }}>
+                            {entry.pagesVisited.join(" → ")}
+                          </td>
+                          <td className="admin-table__nowrap">
+                            {Math.round(entry.totalTimeMs / 1000)}s
+                          </td>
+                          <td className="admin-table__nowrap">
+                            {formatDateTime(entry.lastSeen)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="admin-panel">
+              <div className="admin-panel__head">
+                <h2 className="admin-panel__title">
+                  <MousePointer2 aria-hidden="true" /> Click Heatmap
+                </h2>
+                <span className="admin-empty" style={{ fontSize: "11px" }}>
+                  Most engaged page: <strong style={{ color: "var(--purple-soft)" }}>{stats?.heatmapPath ?? "/"}</strong>
+                </span>
+              </div>
+              {!stats || stats.heatmapClicks.length === 0 ? (
+                <p className="admin-empty">No click data yet. Clicks will appear here once visitors interact with pages.</p>
+              ) : (
+                <div className="admin-heatmap">
+                  <div className="admin-heatmap__screen">
+                    <div className="admin-heatmap__label">0%</div>
+                    {stats.heatmapClicks.map((click, i) => (
+                      <div
+                        key={i}
+                        className="admin-heatmap__dot"
+                        style={{
+                          left: `${click.x}%`,
+                          top: `${click.y}%`,
+                        }}
+                        title={`${click.tag}${click.text ? `: "${click.text}"` : ""}`}
+                      />
+                    ))}
+                    <div className="admin-heatmap__label admin-heatmap__label--bottom">100%</div>
+                  </div>
+                  <p className="admin-empty" style={{ marginTop: "12px" }}>
+                    {stats.heatmapClicks.length} clicks recorded on <code>{stats.heatmapPath}</code>
+                  </p>
                 </div>
               )}
             </div>

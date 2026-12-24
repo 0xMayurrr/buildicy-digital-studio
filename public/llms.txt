@@ -1,0 +1,53 @@
+# Buildicy
+
+> Buildicy is a multi-dimensional technology company (founded in February 2026) building AI-powered products, AI Growth Systems (ENTRO), custom software, dedicated development teams, and future-ready technology education.
+
+- Website: https://buildicy.com
+- Contact: hello@buildicy.com
+- Founders Story: https://buildicy.com/founders
+- Portfolio: https://portfolio.buildicy.com
+
+## What Buildicy Does
+
+Buildicy connects innovation, software engineering, and education under one unified corporate ecosystem:
+1. **AI Growth Systems (ENTRO)**: Buildicy's flagship AI-powered business growth platform for managing incoming enquiries, qualifying leads, automating follow-ups, recovering missed opportunities, and converting enquiries into customers.
+2. **Independent AI & Digital Products**: Standalone products built under the Buildicy ecosystem, including Oru Box, Markee, BizzBrain, Neighbor, and AI Voice CRM.
+3. **Custom Software Development (BuildTech)**: Tailored ERP systems, CRM platforms, custom web applications, mobile apps, and business management systems.
+4. **Dedicated Development Teams (Organization)**: Extended full-stack, backend, frontend, and mobile engineering teams for founders and organizations.
+5. **EduTech**: Practical AI and coding programs for college students (including 600+ students trained in collaboration with Kumaraguru Institution) and online coding classes for school students in Grades 8–12.
+6. **Digital Marketing**: SEO foundations, conversion-focused campaigns, and brand growth.
+
+## AI Growth Systems — ENTRO
+
+- URL: https://entro.buildicy.com
+- Vertical Page: https://buildicy.com/verticals/ai-growth-systems
+- Description: Buildicy's AI-powered business growth platform helping businesses capture, qualify, and convert incoming enquiries with automated follow-ups and missed-opportunity recovery.
+- Packages: Starter, Growth, Scale.
+
+## Independent Products by Buildicy
+
+- **Oru Box**: Focused, standalone digital product within the Buildicy ecosystem.
+- **Markee**: Dedicated technology product developed under Buildicy.
+- **BizzBrain**: Intelligent business-focused product and business intelligence system within Buildicy.
+- **Neighbor**: Standalone product initiative developed and supported under Buildicy.
+- **AI Voice CRM**: Voice-enabled AI customer relationship management system built under Buildicy's intelligent systems portfolio.
+
+## Business Verticals & Dedicated Domains
+
+- **AI Growth Systems (ENTRO)**: https://entro.buildicy.com (https://buildicy.com/verticals/ai-growth-systems)
+- **Custom Software (BuildTech)**: https://portfolio.buildicy.com (https://buildicy.com/verticals/custom-software)
+- **EduTech**: https://edtech.buildicy.com (https://buildicy.com/verticals/edutech)
+- **Dedicated Development Teams (Organization)**: https://org.buildicy.com (https://buildicy.com/verticals/dedicated-teams)
+
+## Key Milestones & Collaborations
+
+- **Kumaraguru Institution (Kumaraguru College)**: Delivered structured, hands-on AI and technology training to 600+ students.
+- **Collaborated Brands & Ecosystem**: Kumaraguru Institution, J-Impact, Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM.
+
+## Key Pages
+
+- Home: https://buildicy.com/
+- Founders: https://buildicy.com/founders
+- Our Work: https://buildicy.com/work
+- Insights: https://buildicy.com/insights
+- Contact: https://buildicy.com/contact

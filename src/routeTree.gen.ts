@@ -15,6 +15,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FoundersRouteImport } from './routes/founders'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as WorkRouteImport } from './routes/work'
+import { Route as ApiEngagementRouteImport } from './routes/api/engagement'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiTrackRouteImport } from './routes/api/track'
 import { Route as VerticalsAiGrowthSystemsRouteImport } from './routes/verticals/ai-growth-systems'
@@ -51,6 +52,11 @@ const InsightsRoute = InsightsRouteImport.update({
 const WorkRoute = WorkRouteImport.update({
   id: '/work',
   path: '/work',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEngagementRoute = ApiEngagementRouteImport.update({
+  id: '/api/engagement',
+  path: '/api/engagement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLeadRoute = ApiLeadRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/founders': typeof FoundersRoute
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
+  '/api/engagement': typeof ApiEngagementRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/founders': typeof FoundersRoute
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
+  '/api/engagement': typeof ApiEngagementRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/founders': typeof FoundersRoute
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
+  '/api/engagement': typeof ApiEngagementRoute
   '/api/lead': typeof ApiLeadRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/founders'
     | '/insights'
     | '/work'
+    | '/api/engagement'
     | '/api/lead'
     | '/api/track'
     | '/verticals/ai-growth-systems'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/founders'
     | '/insights'
     | '/work'
+    | '/api/engagement'
     | '/api/lead'
     | '/api/track'
     | '/verticals/ai-growth-systems'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/founders'
     | '/insights'
     | '/work'
+    | '/api/engagement'
     | '/api/lead'
     | '/api/track'
     | '/verticals/ai-growth-systems'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   FoundersRoute: typeof FoundersRoute
   InsightsRoute: typeof InsightsRoute
   WorkRoute: typeof WorkRoute
+  ApiEngagementRoute: typeof ApiEngagementRoute
   ApiLeadRoute: typeof ApiLeadRoute
   ApiTrackRoute: typeof ApiTrackRoute
   VerticalsAiGrowthSystemsRoute: typeof VerticalsAiGrowthSystemsRoute
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/work'
       fullPath: '/work'
       preLoaderRoute: typeof WorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/engagement': {
+      id: '/api/engagement'
+      path: '/api/engagement'
+      fullPath: '/api/engagement'
+      preLoaderRoute: typeof ApiEngagementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/lead': {
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   FoundersRoute: FoundersRoute,
   InsightsRoute: InsightsRoute,
   WorkRoute: WorkRoute,
+  ApiEngagementRoute: ApiEngagementRoute,
   ApiLeadRoute: ApiLeadRoute,
   ApiTrackRoute: ApiTrackRoute,
   VerticalsAiGrowthSystemsRoute: VerticalsAiGrowthSystemsRoute,
