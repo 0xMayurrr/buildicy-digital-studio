@@ -15,6 +15,18 @@ export const Route = createFileRoute("/work")({
           "Verified milestones, product developments, institutional training at Kumaraguru Institution (600 students), and direct link to portfolio.buildicy.com.",
       },
       { property: "og:title", content: "Our Work & Achievements — Buildicy" },
+      {
+        property: "og:description",
+        content:
+          "Verified milestones, product developments, and 600+ students trained at Kumaraguru Institution.",
+      },
+      { property: "og:url", content: "https://buildicy.com/work" },
+      { name: "twitter:title", content: "Our Work & Achievements — Buildicy" },
+      {
+        name: "twitter:description",
+        content:
+          "Verified milestones, product developments, and 600+ students trained at Kumaraguru Institution.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/work" }],
   }),

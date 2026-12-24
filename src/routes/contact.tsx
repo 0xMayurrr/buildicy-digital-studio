@@ -17,6 +17,18 @@ export const Route = createFileRoute("/contact")({
           "Reach Buildicy at hello@buildicy.com for business enquiries, technology partnerships, ENTRO, or institutional collaborations.",
       },
       { property: "og:title", content: "Contact — Buildicy" },
+      {
+        property: "og:description",
+        content:
+          "Reach Buildicy at hello@buildicy.com for business enquiries, partnerships, ENTRO, or EduTech collaborations.",
+      },
+      { property: "og:url", content: "https://buildicy.com/contact" },
+      { name: "twitter:title", content: "Contact — Buildicy" },
+      {
+        name: "twitter:description",
+        content:
+          "Reach Buildicy at hello@buildicy.com for business enquiries, partnerships, ENTRO, or EduTech collaborations.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/contact" }],
   }),

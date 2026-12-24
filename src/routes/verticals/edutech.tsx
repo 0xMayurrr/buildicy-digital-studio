@@ -15,6 +15,25 @@ export const Route = createFileRoute("/verticals/edutech")({
         property: "og:title",
         content: "EduTech — AI, Coding & Technology Learning | Buildicy",
       },
+      {
+        property: "og:description",
+        content:
+          "Practical AI and coding programs for college and school students (Grades 8–12), including 600+ students trained at Kumaraguru Institution.",
+      },
+      { property: "og:url", content: "https://buildicy.com/verticals/edutech" },
+      {
+        property: "og:image",
+        content: "https://buildicy.com/images/vertical-edutech.jpg",
+      },
+      {
+        name: "twitter:title",
+        content: "EduTech — AI, Coding & Technology Learning | Buildicy",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Practical AI and coding programs for college and school students (Grades 8–12), including 600+ students trained at Kumaraguru Institution.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/verticals/edutech" }],
   }),

@@ -12,6 +12,25 @@ export const Route = createFileRoute("/verticals/ai-growth-systems")({
           "Buildicy's own AI-powered business growth platform. Manage incoming enquiries, qualify leads, automate follow-ups, recover missed opportunities, and convert more enquiries into customers.",
       },
       { property: "og:title", content: "AI Growth Systems (ENTRO) — Buildicy" },
+      {
+        property: "og:description",
+        content:
+          "ENTRO by Buildicy: AI-powered business growth platform for enquiry capture, lead qualification, and automated follow-ups.",
+      },
+      {
+        property: "og:url",
+        content: "https://buildicy.com/verticals/ai-growth-systems",
+      },
+      {
+        property: "og:image",
+        content: "https://buildicy.com/images/vertical-entro.jpg",
+      },
+      { name: "twitter:title", content: "AI Growth Systems (ENTRO) — Buildicy" },
+      {
+        name: "twitter:description",
+        content:
+          "ENTRO by Buildicy: AI-powered business growth platform for enquiry capture, lead qualification, and automated follow-ups.",
+      },
     ],
     links: [
       {
