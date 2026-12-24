@@ -14,6 +14,7 @@ const CORPORATE_ROUTES = [
   "/work",
   "/insights",
   "/contact",
+  "/admin",
 ];
 
 describe("App routing", () => {

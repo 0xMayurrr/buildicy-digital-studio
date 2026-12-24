@@ -1,0 +1,572 @@
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  Activity,
+  Database,
+  Download,
+  Globe,
+  Lock,
+  Mail,
+  RefreshCw,
+  Users,
+} from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { SiteFooter } from "../components/SiteFooter";
+import { SiteHeader } from "../components/SiteHeader";
+import { escapeCsvCell } from "../lib/analytics-client";
+import type {
+  AdminStatsResponse,
+  BreakdownItem,
+  LeadRecord,
+} from "../lib/analytics-server";
+
+const ADMIN_KEY_STORAGE = "buildicy_admin_dashboard_key";
+const DAY_OPTIONS = [7, 14, 30] as const;
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({
+    meta: [
+      { title: "Analytics & Leads — Buildicy" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+  component: AdminDashboardPage,
+});
+
+function formatShortDate(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const monthIndex = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  return `${monthNames[monthIndex] ?? parts[1]} ${day}`;
+}
+
+function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatLeadLocation(lead: LeadRecord): string {
+  const submitted = [lead.city, lead.country].filter(Boolean).join(", ");
+  const detected = [lead.geo_city, lead.geo_region, lead.geo_country]
+    .filter(Boolean)
+    .join(", ");
+  if (submitted && detected && submitted.toLowerCase() !== detected.toLowerCase()) {
+    return `${submitted} (geo: ${detected})`;
+  }
+  return submitted || detected || "Unknown";
+}
+
+function BreakdownCard({
+  title,
+  items,
+  emptyLabel,
+}: {
+  title: string;
+  items: BreakdownItem[];
+  emptyLabel: string;
+}) {
+  const maxCount = items.reduce((max, item) => Math.max(max, item.count), 1);
+
+  return (
+    <div className="admin-panel">
+      <h2 className="admin-panel__title">{title}</h2>
+      {items.length === 0 ? (
+        <p className="admin-empty">{emptyLabel}</p>
+      ) : (
+        <ul className="admin-breakdown">
+          {items.map((item) => (
+            <li key={item.label} className="admin-breakdown__row">
+              <div className="admin-breakdown__meta">
+                <span className="admin-breakdown__label">{item.label}</span>
+                <span className="admin-breakdown__count">{item.count}</span>
+              </div>
+              <div className="admin-breakdown__bar">
+                <div
+                  className="admin-breakdown__fill"
+                  style={{ width: `${Math.max((item.count / maxCount) * 100, 4)}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function AdminDashboardPage() {
+  const [days, setDays] = useState<number>(14);
+  const [adminKey, setAdminKey] = useState<string>("");
+  const [keyDraft, setKeyDraft] = useState<string>("");
+  const [needsAuth, setNeedsAuth] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [stats, setStats] = useState<AdminStatsResponse | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(ADMIN_KEY_STORAGE);
+      if (saved) {
+        setAdminKey(saved);
+        setKeyDraft(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const fetchStats = useCallback(
+    async (selectedDays: number, keyOverride?: string) => {
+      setLoading(true);
+      setError("");
+
+      const activeKey = keyOverride ?? adminKey;
+      const headers: Record<string, string> = {};
+      if (activeKey) {
+        headers["x-admin-key"] = activeKey;
+      }
+
+      try {
+        const response = await fetch(`/api/admin/stats?days=${selectedDays}`, {
+          headers,
+          cache: "no-store",
+        });
+        const data = (await response.json().catch(() => null)) as
+          | (AdminStatsResponse & { ok: true })
+          | { ok?: false; error?: string; requiresKey?: boolean }
+          | null;
+
+        if (response.status === 401) {
+          setNeedsAuth(true);
+          setStats(null);
+          setError(
+            activeKey
+              ? data && "error" in data && data.error
+                ? data.error
+                : "Invalid admin key."
+              : "",
+          );
+          return;
+        }
+
+        if (!response.ok || !data || !("summary" in data)) {
+          setError(
+            data && "error" in data && data.error
+              ? data.error
+              : "Could not load analytics data.",
+          );
+          return;
+        }
+
+        setNeedsAuth(false);
+        setStats(data);
+      } catch {
+        setError("Network error while loading analytics.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [adminKey],
+  );
+
+  useEffect(() => {
+    void fetchStats(days);
+  }, [days, fetchStats]);
+
+  const handleUnlock = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmed = keyDraft.trim();
+    if (!trimmed) return;
+    setAdminKey(trimmed);
+    try {
+      window.sessionStorage.setItem(ADMIN_KEY_STORAGE, trimmed);
+    } catch {
+      // ignore storage errors
+    }
+    void fetchStats(days, trimmed);
+  };
+
+  const handleExportLeadsCsv = () => {
+    if (!stats || stats.leads.length === 0) return;
+    const headers = [
+      "Created At",
+      "Name",
+      "Email",
+      "Phone",
+      "Company",
+      "Location",
+      "Category",
+      "Source Path",
+      "Referrer",
+      "UTM Source",
+      "Message",
+    ];
+    const rows = stats.leads.map((lead) => [
+      lead.created_at,
+      lead.name,
+      lead.email,
+      lead.phone ?? "",
+      lead.company ?? "",
+      formatLeadLocation(lead),
+      lead.category,
+      lead.source_path ?? "",
+      lead.referrer_host ?? "",
+      lead.utm_source ?? "",
+      lead.message,
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsvCell).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `buildicy-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const chartData =
+    stats?.daily.map((d) => ({
+      ...d,
+      label: formatShortDate(d.date),
+    })) ?? [];
+
+  return (
+    <main className="site-shell">
+      <SiteHeader />
+
+      <section
+        className="admin-shell page-gutter"
+        aria-labelledby="admin-heading"
+      >
+        <header className="admin-header">
+          <div>
+            <span className="eyebrow eyebrow--accent">INTERNAL ANALYTICS</span>
+            <h1 className="admin-title" id="admin-heading">
+              Visitors &amp; Leads
+            </h1>
+          </div>
+
+          {!needsAuth && (
+            <div className="admin-controls">
+              <div className="admin-range" role="group" aria-label="Time range">
+                {DAY_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={`admin-range__btn${days === option ? " is-active" : ""}`}
+                    onClick={() => setDays(option)}
+                  >
+                    {option}d
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="contact-copy-btn"
+                onClick={() => void fetchStats(days)}
+                disabled={loading}
+              >
+                <RefreshCw aria-hidden="true" />
+                {loading ? "Refreshing..." : "Refresh"}
+              </button>
+            </div>
+          )}
+        </header>
+
+        {needsAuth ? (
+          <div className="admin-panel admin-auth">
+            <div className="admin-auth__icon" aria-hidden="true">
+              <Lock />
+            </div>
+            <h2 className="admin-panel__title">Enter Admin Dashboard Key</h2>
+            <p className="admin-empty">
+              Set <code>ADMIN_DASHBOARD_KEY</code> in your server environment
+              variables and enter it here to view visitor stats and captured
+              leads.
+            </p>
+            <form className="admin-auth__form" onSubmit={handleUnlock}>
+              <input
+                type="password"
+                value={keyDraft}
+                onChange={(e) => setKeyDraft(e.target.value)}
+                placeholder="Admin key"
+                autoComplete="current-password"
+                required
+              />
+              <button type="submit" className="pill-link pill-link--primary">
+                Unlock
+              </button>
+            </form>
+            {error && <p className="form-status form-status--error">{error}</p>}
+          </div>
+        ) : (
+          <>
+            {stats && stats.storageMode !== "supabase" && (
+              <div className="admin-notice" role="status">
+                <Database aria-hidden="true" />
+                <span>
+                  {stats.storageMode === "memory"
+                    ? "Running on the temporary local dev memory store. Data resets when the server restarts — connect SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for persistent tracking."
+                    : "Database is not configured on this production deployment. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to your server secrets to persist visits and leads."}
+                </span>
+              </div>
+            )}
+
+            {error && <p className="form-status form-status--error">{error}</p>}
+
+            <div className="admin-kpis">
+              <article className="admin-kpi">
+                <span className="admin-kpi__label">
+                  <Activity aria-hidden="true" /> Today&apos;s Views
+                </span>
+                <strong className="admin-kpi__value">
+                  {stats ? stats.summary.todayViews : "—"}
+                </strong>
+                <span className="admin-kpi__sub">
+                  {stats
+                    ? `${stats.summary.todayUniqueVisitors} unique visitors today`
+                    : "UTC day"}
+                </span>
+              </article>
+
+              <article className="admin-kpi">
+                <span className="admin-kpi__label">
+                  <Users aria-hidden="true" /> Unique Visitors ({days}d)
+                </span>
+                <strong className="admin-kpi__value">
+                  {stats ? stats.summary.uniqueVisitors : "—"}
+                </strong>
+                <span className="admin-kpi__sub">
+                  {stats ? `${stats.summary.totalViews} total page views` : ""}
+                </span>
+              </article>
+
+              <article className="admin-kpi">
+                <span className="admin-kpi__label">
+                  <Mail aria-hidden="true" /> Captured Leads
+                </span>
+                <strong className="admin-kpi__value">
+                  {stats ? stats.summary.totalLeads : "—"}
+                </strong>
+                <span className="admin-kpi__sub">
+                  {stats
+                    ? `${stats.summary.recentLeadsCount} in the last ${days} days`
+                    : ""}
+                </span>
+              </article>
+
+              <article className="admin-kpi">
+                <span className="admin-kpi__label">
+                  <Globe aria-hidden="true" /> Top Location
+                </span>
+                <strong className="admin-kpi__value admin-kpi__value--sm">
+                  {stats?.topLocations[0]?.label ?? "—"}
+                </strong>
+                <span className="admin-kpi__sub">
+                  {stats?.topLocations[0]
+                    ? `${stats.topLocations[0].count} visits`
+                    : "No visits yet"}
+                </span>
+              </article>
+            </div>
+
+            <div className="admin-panel admin-chart-panel">
+              <div className="admin-panel__head">
+                <h2 className="admin-panel__title">Daily Traffic ({days} days)</h2>
+                <span className="admin-legend">
+                  <span className="admin-legend__dot admin-legend__dot--views" />
+                  Views
+                  <span className="admin-legend__dot admin-legend__dot--unique" />
+                  Unique Visitors
+                </span>
+              </div>
+
+              <div className="admin-chart">
+                {chartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={260}>
+                    <AreaChart data={chartData}>
+                      <defs>
+                        <linearGradient id="viewsFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#b07cff" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#b07cff" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
+                      <XAxis
+                        dataKey="label"
+                        stroke="rgba(255,255,255,0.45)"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        stroke="rgba(255,255,255,0.45)"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={false}
+                        width={32}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          background: "#120e1b",
+                          border: "1px solid rgba(255,255,255,0.14)",
+                          borderRadius: "10px",
+                          fontSize: "12px",
+                          color: "#fff",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="views"
+                        name="Page Views"
+                        stroke="#b07cff"
+                        strokeWidth={2}
+                        fill="url(#viewsFill)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="uniqueVisitors"
+                        name="Unique Visitors"
+                        stroke="#f4f2f8"
+                        strokeWidth={2}
+                        fill="transparent"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p className="admin-empty">Loading traffic chart...</p>
+                )}
+              </div>
+            </div>
+
+            <div className="admin-grid">
+              <BreakdownCard
+                title="Top Locations"
+                items={stats?.topLocations ?? []}
+                emptyLabel="No location data yet. Visit a page or deploy behind Cloudflare for city/country headers."
+              />
+              <BreakdownCard
+                title="Top Pages"
+                items={stats?.topPages ?? []}
+                emptyLabel="No page views recorded yet."
+              />
+              <BreakdownCard
+                title="Referrers / Sources"
+                items={stats?.topReferrers ?? []}
+                emptyLabel="No referrer data recorded yet."
+              />
+              <BreakdownCard
+                title="Devices"
+                items={stats?.devices ?? []}
+                emptyLabel="No device data recorded yet."
+              />
+            </div>
+
+            <div className="admin-panel">
+              <div className="admin-panel__head">
+                <h2 className="admin-panel__title">Captured Leads</h2>
+                <button
+                  type="button"
+                  className="contact-copy-btn"
+                  onClick={handleExportLeadsCsv}
+                  disabled={!stats || stats.leads.length === 0}
+                >
+                  <Download aria-hidden="true" />
+                  Export CSV
+                </button>
+              </div>
+
+              {!stats || stats.leads.length === 0 ? (
+                <p className="admin-empty">
+                  No leads captured yet. Submit the form on <code>/contact</code>{" "}
+                  to test lead capture.
+                </p>
+              ) : (
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>When</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Topic / Source</th>
+                        <th>Message</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.leads.map((lead) => (
+                        <tr key={lead.id}>
+                          <td className="admin-table__nowrap">
+                            {formatDateTime(lead.created_at)}
+                          </td>
+                          <td>
+                            <div className="admin-lead-name">{lead.name}</div>
+                            <a
+                              className="admin-lead-link"
+                              href={`mailto:${lead.email}`}
+                            >
+                              {lead.email}
+                            </a>
+                            {lead.phone && (
+                              <div className="admin-lead-meta">{lead.phone}</div>
+                            )}
+                            {lead.company && (
+                              <div className="admin-lead-meta">{lead.company}</div>
+                            )}
+                          </td>
+                          <td>{formatLeadLocation(lead)}</td>
+                          <td>
+                            <div>{lead.category}</div>
+                            <div className="admin-lead-meta">
+                              {lead.utm_source || lead.referrer_host || "Direct"}
+                            </div>
+                          </td>
+                          <td className="admin-table__msg">{lead.message}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      <SiteFooter />
+    </main>
+  );
+}
