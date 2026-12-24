@@ -2,12 +2,21 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUp, ArrowUpRight, CornerDownRight } from "lucide-react";
 import { SITE_META } from "../data/buildicy";
 import { moveMagnet, resetMagnet } from "../lib/motion";
+import { useChristmasMode } from "./ChristmasModeProvider";
+import {
+  ChristmasFooterEffects,
+  ChristmasFooterScene,
+} from "./ChristmasFooterEffects";
 
 type SiteFooterProps = {
   onBackToTop?: () => void;
 };
 
 export function SiteFooter({ onBackToTop }: SiteFooterProps) {
+  const { christmasMode } = useChristmasMode();
+  const logoSrc = christmasMode
+    ? "/images/logo-christmas.png"
+    : "/images/logo-normal.png";
   const handleBackToTop = () => {
     if (onBackToTop) {
       onBackToTop();
@@ -22,9 +31,12 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
   };
 
   return (
-    <footer className="site-footer page-gutter">
+    <footer
+      className={`site-footer page-gutter${christmasMode ? " is-christmas" : ""}`}
+    >
       <div className="site-footer__glow" aria-hidden="true" />
       <div className="site-footer__grid-bg" aria-hidden="true" />
+      {christmasMode && <ChristmasFooterEffects />}
 
       <div className="site-footer__inner">
         <div className="site-footer__top">
@@ -58,7 +70,7 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
 
             <div className="site-footer__badge">
               <img
-                src="/images/logo.png"
+                src={logoSrc}
                 alt=""
                 aria-hidden="true"
                 width={15}
@@ -109,7 +121,7 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
             <div className="site-footer__emblem" aria-hidden="true">
               <span className="site-footer__emblem-aura" />
               <img
-                src="/images/logo.png"
+                src={logoSrc}
                 alt="Buildicy emblem"
                 width={132}
                 height={132}
@@ -147,10 +159,14 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
         </div>
       </div>
 
-      {/* Giant Watermark */}
-      <div className="site-footer__watermark" aria-hidden="true">
-        BUILDICY
-      </div>
+      {/* Giant Watermark (normal) or photorealistic 3D winter wonderland (Christmas mode) */}
+      {christmasMode ? (
+        <ChristmasFooterScene />
+      ) : (
+        <div className="site-footer__watermark" aria-hidden="true">
+          BUILDICY
+        </div>
+      )}
     </footer>
   );
 }

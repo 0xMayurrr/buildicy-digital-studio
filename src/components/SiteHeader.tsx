@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useChristmasMode } from "./ChristmasModeProvider";
 
 type SiteHeaderProps = {
   inverted?: boolean;
@@ -7,6 +8,10 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ inverted = false }: SiteHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const { christmasMode } = useChristmasMode();
+  const logoSrc = christmasMode
+    ? "/images/logo-christmas.png"
+    : "/images/logo-normal.png";
 
   useEffect(() => {
     const onScroll = () => {
@@ -26,7 +31,7 @@ export function SiteHeader({ inverted = false }: SiteHeaderProps) {
       <Link className="brand-wordmark" to="/" aria-label="Buildicy home">
         <img
           className="brand-wordmark__logo"
-          src="/images/logo.png"
+          src={logoSrc}
           alt="Buildicy logo"
           width={28}
           height={28}

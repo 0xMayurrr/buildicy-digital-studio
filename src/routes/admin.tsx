@@ -7,6 +7,7 @@ import {
   Lock,
   Mail,
   RefreshCw,
+  Snowflake,
   Users,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -21,6 +22,7 @@ import {
 } from "recharts";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { useChristmasMode } from "../components/ChristmasModeProvider";
 import { escapeCsvCell } from "../lib/analytics-client";
 import type {
   AdminStatsResponse,
@@ -124,6 +126,7 @@ function BreakdownCard({
 }
 
 function AdminDashboardPage() {
+  const { christmasMode, setChristmasModeLocal } = useChristmasMode();
   const [days, setDays] = useState<number>(14);
   const [adminKey, setAdminKey] = useState<string>("");
   const [keyDraft, setKeyDraft] = useState<string>("");
@@ -131,6 +134,8 @@ function AdminDashboardPage() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
   const [stats, setStats] = useState<AdminStatsResponse | null>(null);
+  const [themeSaving, setThemeSaving] = useState<boolean>(false);
+  const [themeStatus, setThemeStatus] = useState<string>("");
 
   useEffect(() => {
     try {
@@ -213,6 +218,59 @@ function AdminDashboardPage() {
       // ignore storage errors
     }
     void fetchStats(days, trimmed);
+  };
+
+  const handleToggleChristmas = async () => {
+    if (themeSaving) return;
+    const nextValue = !christmasMode;
+    setThemeSaving(true);
+    setThemeStatus("");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (adminKey) {
+      headers["x-admin-key"] = adminKey;
+    }
+
+    try {
+      const response = await fetch("/api/admin/theme", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ christmasMode: nextValue }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        christmasMode?: boolean;
+        storageMode?: string;
+        error?: string;
+      } | null;
+
+      if (response.status === 401) {
+        setNeedsAuth(true);
+        setThemeStatus(data?.error ?? "Admin key required.");
+        return;
+      }
+      if (!response.ok || !data?.ok) {
+        setThemeStatus(data?.error ?? "Failed to update theme setting.");
+        return;
+      }
+
+      setChristmasModeLocal(Boolean(data.christmasMode));
+      setThemeStatus(
+        data.storageMode === "supabase"
+          ? nextValue
+            ? "Christmas theme enabled (saved in Supabase)."
+            : "Website returned to normal mode (saved in Supabase)."
+          : nextValue
+            ? "Christmas theme enabled (temporary memory store — add site_settings table in Supabase for persistence)."
+            : "Website returned to normal mode (temporary memory store — add site_settings table in Supabase for persistence).",
+      );
+    } catch {
+      setThemeStatus("Network error while saving Christmas mode.");
+    } finally {
+      setThemeSaving(false);
+    }
   };
 
   const handleExportLeadsCsv = () => {
@@ -345,6 +403,50 @@ function AdminDashboardPage() {
             )}
 
             {error && <p className="form-status form-status--error">{error}</p>}
+
+            <div className="admin-panel admin-theme-card">
+              <div className="admin-theme-card__info">
+                <div className="admin-theme-card__icon" aria-hidden="true">
+                  <Snowflake />
+                </div>
+                <div>
+                  <h2 className="admin-theme-card__title">
+                    Christmas Holiday Mode
+                  </h2>
+                  <p className="admin-theme-card__desc">
+                    {christmasMode
+                      ? "Active: Santa hat on BUILDICY, snowfall, scraping Santa & snowman animation, and festive logo/favicon are visible across the site."
+                      : "Disabled: The website is in normal mode with the standard logo, favicon, and clean hero."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="admin-theme-card__actions">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={christmasMode}
+                  aria-label="Toggle Christmas Holiday Mode"
+                  disabled={themeSaving}
+                  onClick={() => void handleToggleChristmas()}
+                  className={`admin-switch${christmasMode ? " is-on" : ""}`}
+                >
+                  <span className="admin-switch__thumb" />
+                </button>
+                <span className="admin-theme-card__state">
+                  {themeSaving
+                    ? "Saving..."
+                    : christmasMode
+                      ? "ON"
+                      : "OFF"}
+                </span>
+              </div>
+              {themeStatus && (
+                <p className="admin-theme-card__status" role="status">
+                  {themeStatus}
+                </p>
+              )}
+            </div>
 
             <div className="admin-kpis">
               <article className="admin-kpi">

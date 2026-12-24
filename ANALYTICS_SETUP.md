@@ -64,6 +64,15 @@ alter table public.leads enable row level security;
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.page_views to service_role;
 grant select, insert, update, delete on table public.leads to service_role;
+
+-- Optional: persist the /admin Christmas Holiday Mode toggle across deploys
+create table if not exists public.site_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.site_settings enable row level security;
+grant select, insert, update, delete on table public.site_settings to service_role;
 -- No public anon policies are needed: the server API routes use SUPABASE_SERVICE_ROLE_KEY.
 ```
 

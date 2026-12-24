@@ -16,12 +16,14 @@ import { Route as FoundersRouteImport } from './routes/founders'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
+import { Route as ApiThemeRouteImport } from './routes/api/theme'
 import { Route as ApiTrackRouteImport } from './routes/api/track'
 import { Route as VerticalsAiGrowthSystemsRouteImport } from './routes/verticals/ai-growth-systems'
 import { Route as VerticalsCustomSoftwareRouteImport } from './routes/verticals/custom-software'
 import { Route as VerticalsDedicatedTeamsRouteImport } from './routes/verticals/dedicated-teams'
 import { Route as VerticalsEdutechRouteImport } from './routes/verticals/edutech'
 import { Route as ApiAdminStatsRouteImport } from './routes/api/admin/stats'
+import { Route as ApiAdminThemeRouteImport } from './routes/api/admin/theme'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +60,11 @@ const ApiLeadRoute = ApiLeadRouteImport.update({
   path: '/api/lead',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiThemeRoute = ApiThemeRouteImport.update({
+  id: '/api/theme',
+  path: '/api/theme',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrackRoute = ApiTrackRouteImport.update({
   id: '/api/track',
   path: '/api/track',
@@ -89,6 +96,11 @@ const ApiAdminStatsRoute = ApiAdminStatsRouteImport.update({
   path: '/api/admin/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminThemeRoute = ApiAdminThemeRouteImport.update({
+  id: '/api/admin/theme',
+  path: '/api/admin/theme',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,12 +110,14 @@ export interface FileRoutesByFullPath {
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/admin/theme': typeof ApiAdminThemeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -113,12 +127,14 @@ export interface FileRoutesByTo {
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/admin/theme': typeof ApiAdminThemeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,12 +145,14 @@ export interface FileRoutesById {
   '/insights': typeof InsightsRoute
   '/work': typeof WorkRoute
   '/api/lead': typeof ApiLeadRoute
+  '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
+  '/api/admin/theme': typeof ApiAdminThemeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,12 +164,14 @@ export interface FileRouteTypes {
     | '/insights'
     | '/work'
     | '/api/lead'
+    | '/api/theme'
     | '/api/track'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
     | '/api/admin/stats'
+    | '/api/admin/theme'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,12 +181,14 @@ export interface FileRouteTypes {
     | '/insights'
     | '/work'
     | '/api/lead'
+    | '/api/theme'
     | '/api/track'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
     | '/api/admin/stats'
+    | '/api/admin/theme'
   id:
     | '__root__'
     | '/'
@@ -176,12 +198,14 @@ export interface FileRouteTypes {
     | '/insights'
     | '/work'
     | '/api/lead'
+    | '/api/theme'
     | '/api/track'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
     | '/api/admin/stats'
+    | '/api/admin/theme'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -192,12 +216,14 @@ export interface RootRouteChildren {
   InsightsRoute: typeof InsightsRoute
   WorkRoute: typeof WorkRoute
   ApiLeadRoute: typeof ApiLeadRoute
+  ApiThemeRoute: typeof ApiThemeRoute
   ApiTrackRoute: typeof ApiTrackRoute
   VerticalsAiGrowthSystemsRoute: typeof VerticalsAiGrowthSystemsRoute
   VerticalsCustomSoftwareRoute: typeof VerticalsCustomSoftwareRoute
   VerticalsDedicatedTeamsRoute: typeof VerticalsDedicatedTeamsRoute
   VerticalsEdutechRoute: typeof VerticalsEdutechRoute
   ApiAdminStatsRoute: typeof ApiAdminStatsRoute
+  ApiAdminThemeRoute: typeof ApiAdminThemeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -251,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLeadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/theme': {
+      id: '/api/theme'
+      path: '/api/theme'
+      fullPath: '/api/theme'
+      preLoaderRoute: typeof ApiThemeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/track': {
       id: '/api/track'
       path: '/api/track'
@@ -293,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminStatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/theme': {
+      id: '/api/admin/theme'
+      path: '/api/admin/theme'
+      fullPath: '/api/admin/theme'
+      preLoaderRoute: typeof ApiAdminThemeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -304,12 +344,14 @@ const rootRouteChildren: RootRouteChildren = {
   InsightsRoute: InsightsRoute,
   WorkRoute: WorkRoute,
   ApiLeadRoute: ApiLeadRoute,
+  ApiThemeRoute: ApiThemeRoute,
   ApiTrackRoute: ApiTrackRoute,
   VerticalsAiGrowthSystemsRoute: VerticalsAiGrowthSystemsRoute,
   VerticalsCustomSoftwareRoute: VerticalsCustomSoftwareRoute,
   VerticalsDedicatedTeamsRoute: VerticalsDedicatedTeamsRoute,
   VerticalsEdutechRoute: VerticalsEdutechRoute,
   ApiAdminStatsRoute: ApiAdminStatsRoute,
+  ApiAdminThemeRoute: ApiAdminThemeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

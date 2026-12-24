@@ -3,6 +3,10 @@ import { ArrowDown, ArrowUpRight, X } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
+import { ChristmasHeroStage } from "../components/ChristmasHeroStage";
+import { ChristmasSnowOverlay } from "../components/ChristmasSnowOverlay";
+import { ChristmasTreeBLights } from "../components/ChristmasTreeBLights";
+import { useChristmasMode } from "../components/ChristmasModeProvider";
 import ParticleRays from "../components/ParticleRays";
 import {
   BUILDICY_PRODUCTS,
@@ -151,6 +155,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { christmasMode } = useChristmasMode();
   const [headerInverted, setHeaderInverted] = useState(false);
   const [activeCapability, setActiveCapability] = useState(0);
   const [activeProductSlide, setActiveProductSlide] = useState(0);
@@ -425,30 +430,57 @@ function Home() {
           />
         </div>
         <span className="hero-glow-orb" aria-hidden="true" />
+        {christmasMode && <ChristmasSnowOverlay />}
         <div className="hero-content">
-          <p className="eyebrow hero-eyebrow">
+          <p
+            className={`eyebrow hero-eyebrow${christmasMode ? " hero-eyebrow--christmas" : ""}`}
+          >
             BUILDICY · PARENT TECHNOLOGY COMPANY
           </p>
-          <h1
-            className="hero-title"
-            id="hero-title"
-            aria-label="Buildicy"
-            onPointerMove={handleHeroTitleMove}
-            onPointerLeave={handleHeroTitleLeave}
-          >
-            {"Buildicy".split("").map((char, idx) => (
-              <span
-                key={`hero-char-${idx}`}
-                className="hero-jump-char"
-                aria-hidden="true"
-                style={{
-                  ["--char-index" as string]: idx,
-                }}
-              >
-                {char}
-              </span>
-            ))}
-          </h1>
+          <ChristmasHeroStage enabled={christmasMode}>
+            <h1
+              className="hero-title"
+              id="hero-title"
+              aria-label="Buildicy"
+              onPointerMove={handleHeroTitleMove}
+              onPointerLeave={handleHeroTitleLeave}
+            >
+              {"Buildicy".split("").map((char, idx) =>
+                idx === 0 && christmasMode ? (
+                  <span
+                    key="hero-char-tree-b"
+                    className="hero-jump-char hero-tree-b-slot"
+                    aria-hidden="true"
+                    style={{
+                      ["--char-index" as string]: idx,
+                    }}
+                  >
+                    <span className="hero-tree-b-slot__spacer">{char}</span>
+                    <span className="hero-tree-b-media">
+                      <img
+                        src="/images/christmas-tree-b.png"
+                        alt=""
+                        className="hero-tree-b__img"
+                        decoding="async"
+                      />
+                      <ChristmasTreeBLights />
+                    </span>
+                  </span>
+                ) : (
+                  <span
+                    key={`hero-char-${idx}`}
+                    className="hero-jump-char"
+                    aria-hidden="true"
+                    style={{
+                      ["--char-index" as string]: idx,
+                    }}
+                  >
+                    {char}
+                  </span>
+                ),
+              )}
+            </h1>
+          </ChristmasHeroStage>
           <p className="hero-subtitle">
             <span>
               The central technology company building products, delivering
