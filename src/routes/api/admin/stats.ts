@@ -32,9 +32,10 @@ export const Route = createFileRoute("/api/admin/stats")({
             ...stats,
           });
         } catch (error) {
-          console.error("[api/admin/stats] failed to load stats:", error);
+          const msg = error instanceof Error ? error.message : String(error);
+          console.error("[api/admin/stats] failed to load stats:", msg);
           return jsonResponse(
-            { ok: false, error: "Failed to load analytics data." },
+            { ok: false, error: `Failed to load analytics data: ${msg.slice(0, 200)}` },
             500,
           );
         }

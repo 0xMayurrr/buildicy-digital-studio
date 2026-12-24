@@ -507,9 +507,9 @@ export async function getAdminStats(daysInput: number): Promise<AdminStatsRespon
     });
 
     const [pvRows, leadRows, engRows] = await Promise.all([
-      supabaseRequest<PageViewRecord[]>(`page_views?${pvQuery.toString()}`, { method: "GET" }),
-      supabaseRequest<LeadRecord[]>(`leads?${leadsQuery.toString()}`, { method: "GET" }),
-      supabaseRequest<EngagementRecord[]>(`engagements?${engQuery.toString()}`, { method: "GET" }).catch(() => [] as EngagementRecord[]),
+      supabaseRequest<PageViewRecord[]>(`page_views?${pvQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] page_views query failed:", e); return [] as PageViewRecord[]; }),
+      supabaseRequest<LeadRecord[]>(`leads?${leadsQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] leads query failed:", e); return [] as LeadRecord[]; }),
+      supabaseRequest<EngagementRecord[]>(`engagements?${engQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] engagements query failed:", e); return [] as EngagementRecord[]; }),
     ]);
     pageViews = pvRows;
     leads = leadRows;
