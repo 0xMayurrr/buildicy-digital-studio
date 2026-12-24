@@ -86,6 +86,36 @@ export type BreakdownItem = {
   count: number;
 };
 
+export type ClickEvent = {
+  x: number;
+  y: number;
+  path: string;
+  tag: string;
+  text: string;
+  ts: number;
+};
+
+export type EngagementRecord = {
+  id: string;
+  created_at: string;
+  visitor_id: string;
+  path: string;
+  time_on_page_ms: number;
+  max_scroll_pct: number;
+  clicks: ClickEvent[];
+  score: number;
+  score_breakdown: Record<string, number>;
+};
+
+export type LeadScoreEntry = {
+  visitorId: string;
+  totalScore: number;
+  tier: "hot" | "warm" | "cold";
+  pagesVisited: string[];
+  totalTimeMs: number;
+  lastSeen: string;
+};
+
 export type AdminStatsResponse = {
   storageMode: StorageMode;
   days: number;
@@ -103,11 +133,15 @@ export type AdminStatsResponse = {
   topReferrers: BreakdownItem[];
   devices: BreakdownItem[];
   leads: LeadRecord[];
+  leadScores: LeadScoreEntry[];
+  heatmapClicks: ClickEvent[];
+  heatmapPath: string;
 };
 
 type MemoryStore = {
   pageViews: PageViewRecord[];
   leads: LeadRecord[];
+  engagements: EngagementRecord[];
 };
 
 const MEMORY_MAX_ROWS = 5000;
@@ -117,7 +151,7 @@ function getMemoryStore(): MemoryStore {
   const g = globalThis as Record<string, unknown>;
   const existing = g[GLOBAL_STORE_KEY] as MemoryStore | undefined;
   if (existing) return existing;
-  const created: MemoryStore = { pageViews: [], leads: [] };
+  const created: MemoryStore = { pageViews: [], leads: [], engagements: [] };
   g[GLOBAL_STORE_KEY] = created;
   return created;
 }
@@ -319,6 +353,39 @@ async function supabaseRequest<T>(
   return JSON.parse(text) as T;
 }
 
+export async function saveEngagement(
+  record: Omit<EngagementRecord, "id" | "created_at">,
+): Promise<void> {
+  const mode = getStorageMode();
+  if (mode === "supabase") {
+    await supabaseRequest<unknown>("engagements", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        visitor_id: record.visitor_id,
+        path: record.path,
+        time_on_page_ms: record.time_on_page_ms,
+        max_scroll_pct: record.max_scroll_pct,
+        clicks: record.clicks,
+        score: record.score,
+        score_breakdown: record.score_breakdown,
+      }),
+    }).catch(() => undefined);
+    return;
+  }
+  if (mode === "memory") {
+    const store = getMemoryStore();
+    store.engagements.unshift({
+      ...record,
+      id: generateId(),
+      created_at: new Date().toISOString(),
+    });
+    if (store.engagements.length > MEMORY_MAX_ROWS) {
+      store.engagements.length = MEMORY_MAX_ROWS;
+    }
+  }
+}
+
 export async function savePageView(record: Omit<PageViewRecord, "id" | "created_at">): Promise<StorageMode> {
   const mode = getStorageMode();
   if (mode === "supabase") {
@@ -417,6 +484,7 @@ export async function getAdminStats(daysInput: number): Promise<AdminStatsRespon
 
   let pageViews: PageViewRecord[] = [];
   let leads: LeadRecord[] = [];
+  let engagements: EngagementRecord[] = [];
 
   if (mode === "supabase") {
     const pvQuery = new URLSearchParams({
@@ -432,21 +500,25 @@ export async function getAdminStats(daysInput: number): Promise<AdminStatsRespon
       order: "created_at.desc",
       limit: "200",
     });
+    const engQuery = new URLSearchParams({
+      select: "id,created_at,visitor_id,path,time_on_page_ms,max_scroll_pct,clicks,score,score_breakdown",
+      order: "created_at.desc",
+      limit: "2000",
+    });
 
-    const [pvRows, leadRows] = await Promise.all([
-      supabaseRequest<PageViewRecord[]>(`page_views?${pvQuery.toString()}`, {
-        method: "GET",
-      }),
-      supabaseRequest<LeadRecord[]>(`leads?${leadsQuery.toString()}`, {
-        method: "GET",
-      }),
+    const [pvRows, leadRows, engRows] = await Promise.all([
+      supabaseRequest<PageViewRecord[]>(`page_views?${pvQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] page_views query failed:", e); return [] as PageViewRecord[]; }),
+      supabaseRequest<LeadRecord[]>(`leads?${leadsQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] leads query failed:", e); return [] as LeadRecord[]; }),
+      supabaseRequest<EngagementRecord[]>(`engagements?${engQuery.toString()}`, { method: "GET" }).catch((e) => { console.error("[stats] engagements query failed:", e); return [] as EngagementRecord[]; }),
     ]);
     pageViews = pvRows;
     leads = leadRows;
+    engagements = engRows;
   } else if (mode === "memory") {
     const store = getMemoryStore();
     pageViews = store.pageViews.filter((pv) => pv.visit_date >= startDate);
     leads = store.leads;
+    engagements = store.engagements;
   }
 
   const dailyBuckets = new Map<
@@ -493,6 +565,46 @@ export async function getAdminStats(daysInput: number): Promise<AdminStatsRespon
     return "Local / Unknown";
   });
 
+  // Lead scoring — aggregate per visitor
+  const visitorEngagement = new Map<string, { totalScore: number; pages: string[]; totalTimeMs: number; lastSeen: string }>();
+  for (const eng of engagements) {
+    const existing = visitorEngagement.get(eng.visitor_id);
+    if (existing) {
+      existing.totalScore = Math.min(100, existing.totalScore + eng.score);
+      if (!existing.pages.includes(eng.path)) existing.pages.push(eng.path);
+      existing.totalTimeMs += eng.time_on_page_ms;
+      if (eng.created_at > existing.lastSeen) existing.lastSeen = eng.created_at;
+    } else {
+      visitorEngagement.set(eng.visitor_id, {
+        totalScore: eng.score,
+        pages: [eng.path],
+        totalTimeMs: eng.time_on_page_ms,
+        lastSeen: eng.created_at,
+      });
+    }
+  }
+
+  const leadScores: LeadScoreEntry[] = Array.from(visitorEngagement.entries())
+    .map(([visitorId, data]) => ({
+      visitorId,
+      totalScore: data.totalScore,
+      tier: data.totalScore >= 60 ? "hot" : data.totalScore >= 30 ? "warm" : "cold",
+      pagesVisited: data.pages,
+      totalTimeMs: data.totalTimeMs,
+      lastSeen: data.lastSeen,
+    } as LeadScoreEntry))
+    .sort((a, b) => b.totalScore - a.totalScore)
+    .slice(0, 50);
+
+  // Heatmap — top page by engagement clicks
+  const topEngagedPath = engagements.length > 0
+    ? (topBreakdown(engagements.map((e) => e.path), "/", 1)[0]?.label ?? "/")
+    : "/";
+  const heatmapClicks = engagements
+    .filter((e) => e.path === topEngagedPath)
+    .flatMap((e) => e.clicks)
+    .slice(0, 500);
+
   return {
     storageMode: mode,
     days,
@@ -505,23 +617,14 @@ export async function getAdminStats(daysInput: number): Promise<AdminStatsRespon
       recentLeadsCount,
     },
     daily,
-    topPages: topBreakdown(
-      pageViews.map((pv) => pv.path),
-      "/",
-      8,
-    ),
+    topPages: topBreakdown(pageViews.map((pv) => pv.path), "/", 8),
     topLocations: topBreakdown(locationLabels, "Local / Unknown", 8),
-    topReferrers: topBreakdown(
-      pageViews.map((pv) => pv.referrer_host ?? pv.utm_source),
-      "Direct",
-      8,
-    ),
-    devices: topBreakdown(
-      pageViews.map((pv) => pv.device_type),
-      "unknown",
-      5,
-    ),
+    topReferrers: topBreakdown(pageViews.map((pv) => pv.referrer_host ?? pv.utm_source), "Direct", 8),
+    devices: topBreakdown(pageViews.map((pv) => pv.device_type), "unknown", 5),
     leads,
+    leadScores,
+    heatmapClicks,
+    heatmapPath: topEngagedPath,
   };
 }
 

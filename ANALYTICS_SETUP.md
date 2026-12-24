@@ -58,21 +58,30 @@ create table if not exists public.leads (
 
 create index if not exists idx_leads_created_at on public.leads (created_at desc);
 
+create table if not exists public.engagements (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  visitor_id text not null,
+  path text not null,
+  time_on_page_ms integer not null default 0,
+  max_scroll_pct integer not null default 0,
+  clicks jsonb not null default '[]',
+  score integer not null default 0,
+  score_breakdown jsonb not null default '{}'
+);
+
+create index if not exists idx_engagements_visitor_id on public.engagements (visitor_id);
+create index if not exists idx_engagements_path on public.engagements (path);
+create index if not exists idx_engagements_created_at on public.engagements (created_at desc);
+
 alter table public.page_views enable row level security;
 alter table public.leads enable row level security;
+alter table public.engagements enable row level security;
 -- Grant access explicitly to service_role (required on newer Supabase setups)
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.page_views to service_role;
 grant select, insert, update, delete on table public.leads to service_role;
-
--- Optional: persist the /admin Christmas Holiday Mode toggle across deploys
-create table if not exists public.site_settings (
-  key text primary key,
-  value jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
-alter table public.site_settings enable row level security;
-grant select, insert, update, delete on table public.site_settings to service_role;
+grant select, insert, update, delete on table public.engagements to service_role;
 -- No public anon policies are needed: the server API routes use SUPABASE_SERVICE_ROLE_KEY.
 ```
 
