@@ -1,0 +1,581 @@
+import { z } from "zod";
+
+export const trackPayloadSchema = z.object({
+  path: z.string().min(1).max(512),
+  title: z.string().max(256).optional(),
+  referrer: z.string().max(1024).optional(),
+  utmSource: z.string().max(128).optional(),
+  utmMedium: z.string().max(128).optional(),
+  utmCampaign: z.string().max(128).optional(),
+  screenWidth: z.number().int().min(0).max(20000).optional(),
+});
+
+export const leadPayloadSchema = z.object({
+  name: z.string().trim().min(1, "Please enter your name.").max(160),
+  email: z.string().trim().email("Please enter a valid email address.").max(254),
+  phone: z.string().trim().max(40).optional(),
+  company: z.string().trim().max(160).optional(),
+  city: z.string().trim().max(120).optional(),
+  country: z.string().trim().max(120).optional(),
+  category: z.string().trim().max(120).optional(),
+  message: z.string().trim().min(1, "Please share a brief message.").max(4000),
+  sourcePath: z.string().max(512).optional(),
+  referrer: z.string().max(1024).optional(),
+  utmSource: z.string().max(128).optional(),
+  utmMedium: z.string().max(128).optional(),
+  utmCampaign: z.string().max(128).optional(),
+});
+
+export type PageViewRecord = {
+  id: string;
+  created_at: string;
+  visit_date: string;
+  visitor_hash: string;
+  path: string;
+  title: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  timezone: string | null;
+  referrer_host: string | null;
+  device_type: "mobile" | "tablet" | "desktop" | "unknown";
+  browser: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+};
+
+export type LeadRecord = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  city: string | null;
+  country: string | null;
+  geo_country: string | null;
+  geo_region: string | null;
+  geo_city: string | null;
+  category: string;
+  message: string;
+  source_path: string | null;
+  referrer_host: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+};
+
+export type GeoInfo = {
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  timezone: string | null;
+};
+
+export type StorageMode = "supabase" | "memory" | "unconfigured";
+
+export type DailyStat = {
+  date: string;
+  views: number;
+  uniqueVisitors: number;
+};
+
+export type BreakdownItem = {
+  label: string;
+  count: number;
+};
+
+export type AdminStatsResponse = {
+  storageMode: StorageMode;
+  days: number;
+  summary: {
+    totalViews: number;
+    uniqueVisitors: number;
+    todayViews: number;
+    todayUniqueVisitors: number;
+    totalLeads: number;
+    recentLeadsCount: number;
+  };
+  daily: DailyStat[];
+  topPages: BreakdownItem[];
+  topLocations: BreakdownItem[];
+  topReferrers: BreakdownItem[];
+  devices: BreakdownItem[];
+  leads: LeadRecord[];
+};
+
+type MemoryStore = {
+  pageViews: PageViewRecord[];
+  leads: LeadRecord[];
+};
+
+const MEMORY_MAX_ROWS = 5000;
+const GLOBAL_STORE_KEY = "__buildicy_analytics_memory_store__";
+
+function getMemoryStore(): MemoryStore {
+  const g = globalThis as Record<string, unknown>;
+  const existing = g[GLOBAL_STORE_KEY] as MemoryStore | undefined;
+  if (existing) return existing;
+  const created: MemoryStore = { pageViews: [], leads: [] };
+  g[GLOBAL_STORE_KEY] = created;
+  return created;
+}
+
+export function getEnv(key: string): string | undefined {
+  if (typeof process !== "undefined" && process.env) {
+    const value = process.env[key];
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+  const g = globalThis as Record<string, unknown>;
+  const direct = g[key];
+  if (typeof direct === "string" && direct.length > 0) return direct;
+  return undefined;
+}
+
+export function isProductionEnv(): boolean {
+  return getEnv("NODE_ENV") === "production";
+}
+
+function getSupabaseConfig(): { url: string; serviceKey: string } | null {
+  const url = getEnv("SUPABASE_URL")?.replace(/\/+$/, "");
+  const serviceKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) return null;
+  return { url, serviceKey };
+}
+
+export function getStorageMode(): StorageMode {
+  if (getSupabaseConfig()) return "supabase";
+  if (isProductionEnv()) return "unconfigured";
+  return "memory";
+}
+
+const BOT_PATTERN =
+  /bot|crawler|spider|slurp|mediapartners|facebookexternalhit|linkedinbot|twitterbot|whatsapp|telegrambot|pingdom|uptimerobot|headlesschrome|lighthouse|preview/i;
+
+export function isBotUserAgent(userAgent: string): boolean {
+  if (!userAgent) return false;
+  return BOT_PATTERN.test(userAgent);
+}
+
+export function extractClientIp(request: Request): string {
+  const cfIp = request.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp.trim();
+
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0];
+    if (first) return first.trim();
+  }
+
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
+  return "unknown";
+}
+
+export function extractGeoInfo(request: Request): GeoInfo {
+  const cf = (request as Request & { cf?: Record<string, unknown> }).cf;
+
+  const strHeader = (name: string): string | null => {
+    const value = request.headers.get(name)?.trim();
+    if (!value) return null;
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  };
+
+  const strCf = (key: string): string | null => {
+    const value = cf?.[key];
+    return typeof value === "string" && value.trim().length > 0
+      ? value.trim()
+      : null;
+  };
+
+  const country =
+    strHeader("cf-ipcountry") ??
+    strHeader("x-vercel-ip-country") ??
+    strCf("country");
+  const region =
+    strHeader("cf-region") ??
+    strHeader("x-vercel-ip-country-region") ??
+    strCf("region");
+  const city =
+    strHeader("cf-ipcity") ?? strHeader("x-vercel-ip-city") ?? strCf("city");
+  const timezone = strHeader("cf-timezone") ?? strCf("timezone");
+
+  return {
+    country: country && country !== "XX" ? country : null,
+    region,
+    city,
+    timezone,
+  };
+}
+
+export function parseDeviceType(
+  userAgent: string,
+  screenWidth?: number,
+): PageViewRecord["device_type"] {
+  if (/ipad|tablet|playbook|silk/i.test(userAgent)) return "tablet";
+  if (/mobile|iphone|ipod|android.*mobile|blackberry|iemobile/i.test(userAgent)) {
+    return "mobile";
+  }
+  if (/android/i.test(userAgent)) return "tablet";
+  if (typeof screenWidth === "number" && screenWidth > 0) {
+    if (screenWidth < 768) return "mobile";
+    if (screenWidth < 1024) return "tablet";
+    return "desktop";
+  }
+  if (userAgent.length > 0) return "desktop";
+  return "unknown";
+}
+
+export function parseBrowser(userAgent: string): string {
+  if (/edg\//i.test(userAgent)) return "Edge";
+  if (/opr\/|opera/i.test(userAgent)) return "Opera";
+  if (/chrome|crios/i.test(userAgent)) return "Chrome";
+  if (/firefox|fxios/i.test(userAgent)) return "Firefox";
+  if (/safari/i.test(userAgent)) return "Safari";
+  return "Other";
+}
+
+export function extractReferrerHost(
+  referrer: string | undefined,
+  requestOrigin: string,
+): string | null {
+  if (!referrer) return null;
+  try {
+    const parsed = new URL(referrer);
+    const originHost = new URL(requestOrigin).hostname;
+    if (parsed.hostname === originHost) return null;
+    return parsed.hostname.replace(/^www\./i, "");
+  } catch {
+    return null;
+  }
+}
+
+export function normalizePath(rawPath: string): string {
+  const withoutQuery = rawPath.split("?")[0]?.split("#")[0] ?? "/";
+  const trimmed = withoutQuery.trim();
+  if (!trimmed.startsWith("/")) return `/${trimmed}`;
+  if (trimmed.length > 1 && trimmed.endsWith("/")) {
+    return trimmed.slice(0, -1);
+  }
+  return trimmed;
+}
+
+export function getUtcDateString(date: Date = new Date()): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export async function hashVisitor(
+  ip: string,
+  userAgent: string,
+  visitDate: string,
+): Promise<string> {
+  const salt = getEnv("ANALYTICS_HASH_SALT") ?? "buildicy-default-salt-change-me";
+  const input = `${visitDate}|${ip}|${userAgent}|${salt}`;
+  const data = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 12)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function generateId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+}
+
+async function supabaseRequest<T>(
+  path: string,
+  init: RequestInit,
+): Promise<T> {
+  const config = getSupabaseConfig();
+  if (!config) {
+    throw new Error("Supabase environment variables are not configured.");
+  }
+  const response = await fetch(`${config.url}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: config.serviceKey,
+      Authorization: `Bearer ${config.serviceKey}`,
+      "Content-Type": "application/json",
+      ...init.headers,
+    },
+  });
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "");
+    throw new Error(
+      `Supabase request failed (${response.status}): ${errorText.slice(0, 300)}`,
+    );
+  }
+  if (response.status === 204) return undefined as T;
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
+}
+
+export async function savePageView(record: Omit<PageViewRecord, "id" | "created_at">): Promise<StorageMode> {
+  const mode = getStorageMode();
+  if (mode === "supabase") {
+    await supabaseRequest<unknown>("page_views", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(record),
+    });
+    return "supabase";
+  }
+
+  if (mode === "memory") {
+    const store = getMemoryStore();
+    store.pageViews.push({
+      ...record,
+      id: generateId(),
+      created_at: new Date().toISOString(),
+    });
+    if (store.pageViews.length > MEMORY_MAX_ROWS) {
+      store.pageViews.splice(0, store.pageViews.length - MEMORY_MAX_ROWS);
+    }
+    return "memory";
+  }
+
+  return "unconfigured";
+}
+
+export async function saveLead(
+  record: Omit<LeadRecord, "id" | "created_at">,
+): Promise<{ storageMode: StorageMode; lead: LeadRecord }> {
+  const createdAt = new Date().toISOString();
+  const mode = getStorageMode();
+
+  if (mode === "supabase") {
+    const rows = await supabaseRequest<LeadRecord[]>("leads", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(record),
+    });
+    const inserted = rows[0] ?? { ...record, id: generateId(), created_at: createdAt };
+    return { storageMode: "supabase", lead: inserted };
+  }
+
+  const fallbackLead: LeadRecord = {
+    ...record,
+    id: generateId(),
+    created_at: createdAt,
+  };
+
+  if (mode === "memory") {
+    const store = getMemoryStore();
+    store.leads.unshift(fallbackLead);
+    if (store.leads.length > MEMORY_MAX_ROWS) {
+      store.leads.length = MEMORY_MAX_ROWS;
+    }
+    return { storageMode: "memory", lead: fallbackLead };
+  }
+
+  return { storageMode: "unconfigured", lead: fallbackLead };
+}
+
+function buildDateWindow(days: number): string[] {
+  const dates: string[] = [];
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(
+      Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i),
+    );
+    dates.push(getUtcDateString(d));
+  }
+  return dates;
+}
+
+function topBreakdown(
+  values: Array<string | null | undefined>,
+  fallbackLabel: string,
+  limit = 8,
+): BreakdownItem[] {
+  const counts = new Map<string, number>();
+  for (const raw of values) {
+    const label = raw && raw.trim().length > 0 ? raw.trim() : fallbackLabel;
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
+export async function getAdminStats(daysInput: number): Promise<AdminStatsResponse> {
+  const days = Math.min(Math.max(Math.round(daysInput) || 14, 1), 90);
+  const dateWindow = buildDateWindow(days);
+  const startDate = dateWindow[0] ?? getUtcDateString();
+  const today = getUtcDateString();
+  const mode = getStorageMode();
+
+  let pageViews: PageViewRecord[] = [];
+  let leads: LeadRecord[] = [];
+
+  if (mode === "supabase") {
+    const pvQuery = new URLSearchParams({
+      select:
+        "id,created_at,visit_date,visitor_hash,path,title,country,region,city,timezone,referrer_host,device_type,browser,utm_source,utm_medium,utm_campaign",
+      visit_date: `gte.${startDate}`,
+      order: "created_at.desc",
+      limit: "10000",
+    });
+    const leadsQuery = new URLSearchParams({
+      select:
+        "id,created_at,name,email,phone,company,city,country,geo_country,geo_region,geo_city,category,message,source_path,referrer_host,utm_source,utm_medium,utm_campaign",
+      order: "created_at.desc",
+      limit: "200",
+    });
+
+    const [pvRows, leadRows] = await Promise.all([
+      supabaseRequest<PageViewRecord[]>(`page_views?${pvQuery.toString()}`, {
+        method: "GET",
+      }),
+      supabaseRequest<LeadRecord[]>(`leads?${leadsQuery.toString()}`, {
+        method: "GET",
+      }),
+    ]);
+    pageViews = pvRows;
+    leads = leadRows;
+  } else if (mode === "memory") {
+    const store = getMemoryStore();
+    pageViews = store.pageViews.filter((pv) => pv.visit_date >= startDate);
+    leads = store.leads;
+  }
+
+  const dailyBuckets = new Map<
+    string,
+    { views: number; visitors: Set<string> }
+  >();
+  for (const date of dateWindow) {
+    dailyBuckets.set(date, { views: 0, visitors: new Set() });
+  }
+
+  const allUniqueVisitors = new Set<string>();
+  const todayUniqueVisitors = new Set<string>();
+  let todayViews = 0;
+
+  for (const pv of pageViews) {
+    allUniqueVisitors.add(pv.visitor_hash);
+    if (pv.visit_date === today) {
+      todayViews += 1;
+      todayUniqueVisitors.add(pv.visitor_hash);
+    }
+    const bucket = dailyBuckets.get(pv.visit_date);
+    if (bucket) {
+      bucket.views += 1;
+      bucket.visitors.add(pv.visitor_hash);
+    }
+  }
+
+  const daily: DailyStat[] = dateWindow.map((date) => {
+    const bucket = dailyBuckets.get(date);
+    return {
+      date,
+      views: bucket?.views ?? 0,
+      uniqueVisitors: bucket?.visitors.size ?? 0,
+    };
+  });
+
+  const recentLeadsCount = leads.filter(
+    (lead) => lead.created_at.slice(0, 10) >= startDate,
+  ).length;
+
+  const locationLabels = pageViews.map((pv) => {
+    if (pv.city && pv.country) return `${pv.city}, ${pv.country}`;
+    if (pv.country) return pv.country;
+    return "Local / Unknown";
+  });
+
+  return {
+    storageMode: mode,
+    days,
+    summary: {
+      totalViews: pageViews.length,
+      uniqueVisitors: allUniqueVisitors.size,
+      todayViews,
+      todayUniqueVisitors: todayUniqueVisitors.size,
+      totalLeads: leads.length,
+      recentLeadsCount,
+    },
+    daily,
+    topPages: topBreakdown(
+      pageViews.map((pv) => pv.path),
+      "/",
+      8,
+    ),
+    topLocations: topBreakdown(locationLabels, "Local / Unknown", 8),
+    topReferrers: topBreakdown(
+      pageViews.map((pv) => pv.referrer_host ?? pv.utm_source),
+      "Direct",
+      8,
+    ),
+    devices: topBreakdown(
+      pageViews.map((pv) => pv.device_type),
+      "unknown",
+      5,
+    ),
+    leads,
+  };
+}
+
+function constantTimeEquals(a: string, b: string): boolean {
+  const maxLen = Math.max(a.length, b.length);
+  let mismatch = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i++) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    mismatch |= ca ^ cb;
+  }
+  return mismatch === 0;
+}
+
+export function checkAdminAuth(request: Request): {
+  ok: boolean;
+  requiresKey: boolean;
+  reason?: string;
+} {
+  const expected = getEnv("ADMIN_DASHBOARD_KEY");
+  if (!expected) {
+    if (isProductionEnv()) {
+      return {
+        ok: false,
+        requiresKey: true,
+        reason: "ADMIN_DASHBOARD_KEY is not configured on the server.",
+      };
+    }
+    return { ok: true, requiresKey: false };
+  }
+
+  const provided = request.headers.get("x-admin-key") ?? "";
+  if (!provided || !constantTimeEquals(provided, expected)) {
+    return {
+      ok: false,
+      requiresKey: true,
+      reason: "Invalid or missing admin dashboard key.",
+    };
+  }
+
+  return { ok: true, requiresKey: true };
+}
+
+export function jsonResponse(
+  data: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...extraHeaders,
+    },
+  });
+}

@@ -4,6 +4,7 @@ import { useLayoutEffect, useState, type FormEvent } from "react";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { CONTACT_ROUTES, SITE_META } from "../data/buildicy";
+import { readAttribution } from "../lib/analytics-client";
 import { moveMagnet, resetMagnet } from "../lib/motion";
 
 export const Route = createFileRoute("/contact")({
@@ -27,6 +28,7 @@ function ContactPage() {
   const [copied, setCopied] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -50,57 +52,73 @@ function ContactPage() {
     const formData = new FormData(form);
     const name = String(formData.get("name") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
+    const phone = String(formData.get("phone") ?? "").trim();
+    const company = String(formData.get("company") ?? "").trim();
+    const city = String(formData.get("city") ?? "").trim();
+    const country = String(formData.get("country") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
     const routeLabel =
       CONTACT_ROUTES.find((r) => r.value === selectedRoute)?.label ??
       "Buildicy Enquiry";
+    const attribution = readAttribution();
 
     setIsSubmitting(true);
     setStatusMessage("");
+    setIsError(false);
 
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${SITE_META.emailGeneral}`,
-        {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            category: routeLabel,
-            message,
-            _subject: `[${routeLabel}] Enquiry from ${name || "Buildicy Website"}`,
-            _replyto: email,
-            _template: "table",
-          }),
+      const response = await fetch("/api/lead", {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-      );
+        body: JSON.stringify({
+          name,
+          email,
+          phone: phone || undefined,
+          company: company || undefined,
+          city: city || undefined,
+          country: country || undefined,
+          category: routeLabel,
+          message,
+          sourcePath: window.location.pathname,
+          referrer: document.referrer || attribution.referrer || undefined,
+          utmSource: attribution.utmSource || undefined,
+          utmMedium: attribution.utmMedium || undefined,
+          utmCampaign: attribution.utmCampaign || undefined,
+        }),
+      });
 
       const data = (await response.json().catch(() => null)) as {
-        success?: string | boolean;
-        message?: string;
+        ok?: boolean;
+        error?: string;
+        emailSent?: boolean;
+        storageMode?: string;
       } | null;
 
-      if (!response.ok || data?.success === "false" || data?.success === false) {
+      if (!response.ok || !data?.ok) {
+        setIsError(true);
         setStatusMessage(
-          data?.message ||
+          data?.error ||
             `Could not send automatically right now. Please email ${SITE_META.emailGeneral} directly.`,
         );
         return;
       }
 
       form.reset();
+      setIsError(false);
       setStatusMessage(
-        `Thanks, ${name || "friend"} — your enquiry has been sent to ${SITE_META.emailGeneral}.`,
+        data.emailSent
+          ? `Thanks, ${name || "friend"} — your enquiry has been saved and sent to ${SITE_META.emailGeneral}.`
+          : `Thanks, ${name || "friend"} — your enquiry has been saved. Our team will follow up shortly.`,
       );
     } catch {
+      setIsError(true);
       setStatusMessage(
         `Could not send automatically right now. Please email ${SITE_META.emailGeneral} directly.`,
       );
@@ -185,6 +203,51 @@ function ContactPage() {
               </div>
             </div>
 
+            <div className="contact-editorial__row">
+              <div className="contact-field">
+                <label htmlFor="page-contact-phone">Phone / WhatsApp</label>
+                <input
+                  id="page-contact-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="+91 98765 43210"
+                />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="page-contact-company">Company (optional)</label>
+                <input
+                  id="page-contact-company"
+                  name="company"
+                  autoComplete="organization"
+                  placeholder="Your organization"
+                />
+              </div>
+            </div>
+
+            <div className="contact-editorial__row">
+              <div className="contact-field">
+                <label htmlFor="page-contact-city">City (optional)</label>
+                <input
+                  id="page-contact-city"
+                  name="city"
+                  autoComplete="address-level2"
+                  placeholder="Bengaluru"
+                />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="page-contact-country">Country (optional)</label>
+                <input
+                  id="page-contact-country"
+                  name="country"
+                  autoComplete="country-name"
+                  placeholder="India"
+                />
+              </div>
+            </div>
+
             <div className="contact-field">
               <label htmlFor="page-contact-topic">What is this about?</label>
               <select
@@ -225,7 +288,10 @@ function ContactPage() {
             </div>
 
             {statusMessage && (
-              <p className="form-status" role="status">
+              <p
+                className={`form-status${isError ? " form-status--error" : ""}`}
+                role="status"
+              >
                 {statusMessage}
               </p>
             )}
