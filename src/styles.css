@@ -406,7 +406,8 @@ textarea:focus-visible {
 }
 
 .hero-content {
-  z-index: 1;
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -418,15 +419,77 @@ textarea:focus-visible {
 .hero-eyebrow {
   margin-bottom: clamp(16px, 2.5vw, 28px);
   color: var(--purple-soft);
+  transition: margin-bottom 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero-eyebrow--christmas {
+  margin-bottom: clamp(48px, 6.8vw, 102px);
+}
+
+.hero-snow-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-title-stage {
+  --hero-word-size: clamp(44px, 13.8vw, 210px);
+  position: relative;
+  display: inline-block;
+  font-size: var(--hero-word-size);
+  line-height: 0.92;
+  overflow: visible;
+}
+
+.hero-christmas-canvas {
+  position: absolute;
+  left: -2%;
+  bottom: calc(100% - 0.286em);
+  z-index: 4;
+  width: 104%;
+  height: 0.68em;
+  pointer-events: none;
+}
+
+.hero-santa-hat {
+  position: absolute;
+  top: 0.03em;
+  right: -0.19em;
+  z-index: 5;
+  width: 0.56em;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 10px 18px rgba(11, 5, 24, 0.68));
+  transform: rotate(25deg);
+  transform-origin: 42% 76%;
+  animation: santa-hat-sway 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes santa-hat-sway {
+  0%,
+  100% {
+    transform: rotate(25deg) translateY(0);
+  }
+  50% {
+    transform: rotate(22.5deg) translateY(-2.5px);
+  }
 }
 
 .hero-title {
+  position: relative;
+  z-index: 2;
   margin: 0;
   overflow: hidden;
   padding: 0.14em 0.04em;
   color: var(--foreground);
   font-family: "Outfit", var(--font-copy);
-  font-size: clamp(44px, 13.8vw, 210px);
+  font-size: 1em;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.92;
@@ -435,6 +498,51 @@ textarea:focus-visible {
   transform-style: preserve-3d;
   transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: transform;
+}
+
+/* Allow the Christmas tree B star, snow base & sparkling lights to extend cleanly outside h1 box */
+.hero-title-stage.is-christmas .hero-title {
+  overflow: visible;
+}
+
+.hero-tree-b-slot {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-right: -0.02em;
+}
+
+.hero-tree-b-slot__spacer {
+  visibility: hidden;
+}
+
+/* Shared exact box for both the PNG and lights canvas so every bulb aligns 1:1 at every screen size */
+.hero-tree-b-media {
+  position: absolute;
+  left: -0.055em;
+  bottom: 0.036em;
+  width: 0.735em;
+  aspect-ratio: 560 / 657;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-tree-b__img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(10, 4, 22, 0.5));
+}
+
+.hero-tree-b__lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 .hero-jump-char {
@@ -2165,6 +2273,58 @@ textarea:focus-visible {
   color: transparent;
 }
 
+/* Festive Photorealistic 3D Christmas Footer Scene (toggled from /admin) */
+.site-footer.is-christmas {
+  padding-bottom: 0;
+  background: #06040b;
+}
+
+.site-footer.is-christmas .site-footer__inner {
+  z-index: 4;
+}
+
+.site-footer__xmas-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.site-footer__xmas-scene {
+  position: relative;
+  z-index: 1;
+  width: calc(100% + 2 * clamp(20px, 5vw, 76px));
+  margin-top: clamp(-48px, -3.5vw, -20px);
+  margin-right: calc(-1 * clamp(20px, 5vw, 76px));
+  margin-left: calc(-1 * clamp(20px, 5vw, 76px));
+  aspect-ratio: 1600 / 631;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 100%);
+}
+
+.site-footer__xmas-img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.site-footer__xmas-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
 @media (max-width: 960px) {
   .site-footer__top {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2584,6 +2744,10 @@ textarea:focus-visible {
   .hero-eyebrow {
     font-size: 10px;
     letter-spacing: 0.14em;
+  }
+
+  .hero-eyebrow--christmas {
+    margin-bottom: clamp(44px, 10vw, 68px);
   }
 
   .hero-subtitle {
@@ -3274,6 +3438,120 @@ textarea:focus-visible {
   flex-shrink: 0;
   margin-top: 2px;
   color: var(--purple-soft);
+}
+
+.admin-theme-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  border-color: oklch(0.75 0.18 295 / 26%);
+  background: linear-gradient(
+    135deg,
+    oklch(0.14 0.025 295 / 92%) 0%,
+    oklch(0.11 0.015 290 / 95%) 100%
+  );
+}
+
+.admin-theme-card__info {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 680px;
+}
+
+.admin-theme-card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  flex-shrink: 0;
+  border: 1px solid oklch(0.75 0.18 295 / 35%);
+  background: oklch(0.6 0.24 295 / 16%);
+  color: var(--purple-soft);
+}
+
+.admin-theme-card__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-theme-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.admin-theme-card__desc {
+  margin: 4px 0 0;
+  color: var(--subtle);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-theme-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-switch {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid oklch(1 0 0 / 18%);
+  background: oklch(0.2 0.015 290);
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.admin-switch.is-on {
+  border-color: oklch(0.75 0.2 295 / 70%);
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+}
+
+.admin-switch:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-switch__thumb {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translateX(0);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.admin-switch.is-on .admin-switch__thumb {
+  transform: translateX(24px);
+}
+
+.admin-theme-card__state {
+  min-width: 42px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+}
+
+.admin-theme-card__status {
+  width: 100%;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid oklch(1 0 0 / 8%);
+  color: var(--purple-soft);
+  font-size: 12.5px;
 }
 
 .admin-kpis {

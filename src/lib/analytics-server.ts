@@ -682,3 +682,89 @@ export function jsonResponse(
     },
   });
 }
+
+// --- Site settings (Christmas mode toggle) ---
+export const themePayloadSchema = z.object({
+  christmasMode: z.boolean(),
+});
+
+const GLOBAL_THEME_KEY = "__buildicy_christmas_mode_state__";
+
+function getMemoryChristmasMode(): boolean {
+  const g = globalThis as Record<string, unknown>;
+  if (typeof g[GLOBAL_THEME_KEY] === "boolean") {
+    return g[GLOBAL_THEME_KEY] as boolean;
+  }
+  g[GLOBAL_THEME_KEY] = true;
+  return true;
+}
+
+function setMemoryChristmasMode(enabled: boolean): void {
+  const g = globalThis as Record<string, unknown>;
+  g[GLOBAL_THEME_KEY] = enabled;
+}
+
+type SiteSettingRow = {
+  key: string;
+  value: { enabled?: boolean } | boolean | null;
+};
+
+function parseEnabledValue(raw: SiteSettingRow["value"]): boolean {
+  if (typeof raw === "boolean") return raw;
+  if (raw && typeof raw === "object" && typeof raw.enabled === "boolean") {
+    return raw.enabled;
+  }
+  return true;
+}
+
+export async function getChristmasMode(): Promise<{
+  christmasMode: boolean;
+  storageMode: StorageMode;
+}> {
+  const mode = getStorageMode();
+  if (mode === "supabase") {
+    try {
+      const rows = await supabaseRequest<SiteSettingRow[]>(
+        "site_settings?key=eq.christmas_mode&select=key,value&limit=1",
+        { method: "GET" },
+      );
+      if (rows.length > 0 && rows[0]) {
+        const enabled = parseEnabledValue(rows[0].value);
+        setMemoryChristmasMode(enabled);
+        return { christmasMode: enabled, storageMode: "supabase" };
+      }
+      return { christmasMode: getMemoryChristmasMode(), storageMode: "supabase" };
+    } catch {
+      // Table not created yet or permission missing — fall back cleanly so the site never breaks.
+      return { christmasMode: getMemoryChristmasMode(), storageMode: "memory" };
+    }
+  }
+  return { christmasMode: getMemoryChristmasMode(), storageMode: mode };
+}
+
+export async function setChristmasMode(enabled: boolean): Promise<{
+  christmasMode: boolean;
+  storageMode: StorageMode;
+}> {
+  setMemoryChristmasMode(enabled);
+  const mode = getStorageMode();
+  if (mode === "supabase") {
+    try {
+      await supabaseRequest<unknown>("site_settings?on_conflict=key", {
+        method: "POST",
+        headers: {
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        },
+        body: JSON.stringify({
+          key: "christmas_mode",
+          value: { enabled },
+          updated_at: new Date().toISOString(),
+        }),
+      });
+      return { christmasMode: enabled, storageMode: "supabase" };
+    } catch {
+      return { christmasMode: enabled, storageMode: "memory" };
+    }
+  }
+  return { christmasMode: enabled, storageMode: mode };
+}

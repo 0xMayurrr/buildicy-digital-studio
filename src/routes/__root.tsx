@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { EngagementTracker } from "../components/EngagementTracker";
 import { VisitorTracker } from "../components/VisitorTracker";
+import { ChristmasModeProvider } from "../components/ChristmasModeProvider";
 
 const organizationSchema = {
   "@context": "https://schema.org",
