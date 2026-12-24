@@ -9,6 +9,7 @@ import {
   Mail,
   MousePointer2,
   RefreshCw,
+  Snowflake,
   Thermometer,
   Users,
 } from "lucide-react";
