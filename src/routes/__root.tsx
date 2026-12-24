@@ -12,39 +12,125 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { EngagementTracker } from "../components/EngagementTracker";
 import { VisitorTracker } from "../components/VisitorTracker";
 import { ChristmasModeProvider } from "../components/ChristmasModeProvider";
 
 const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Buildicy",
-  url: "https://buildicy.com",
-  logo: "https://buildicy.com/images/logo.png",
-  description:
-    "Buildicy is a technology company building intelligent products, custom software systems, organizational solutions, and education technology initiatives.",
-  sameAs: ["https://portfolio.buildicy.com", "https://entro.buildicy.com"],
-  subOrganization: [
+  "@graph": [
     {
       "@type": "Organization",
-      name: "ENTRO",
-      description: "Buildicy's AI Growth System for intelligent enquiry management and business growth.",
-      url: "https://entro.buildicy.com",
+      "@id": "https://buildicy.com/#organization",
+      name: "Buildicy",
+      url: "https://buildicy.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://buildicy.com/images/logo.png",
+      },
+      foundingDate: "2026-02",
+      email: "hello@buildicy.com",
+      description:
+        "Buildicy is a parent technology company building AI Growth Systems (ENTRO), independent AI products (Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM), custom software, dedicated development teams, and EduTech initiatives.",
+      knowsAbout: [
+        "AI Growth Systems",
+        "ENTRO",
+        "AI Voice CRM",
+        "Custom Software Development",
+        "ERP Development",
+        "CRM Development",
+        "Dedicated Development Teams",
+        "EduTech",
+        "Digital Marketing",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        email: "hello@buildicy.com",
+        contactType: "customer support",
+        availableLanguage: ["English"],
+      },
+      sameAs: [
+        "https://entro.buildicy.com",
+        "https://portfolio.buildicy.com",
+        "https://edtech.buildicy.com",
+        "https://org.buildicy.com",
+      ],
+      owns: [
+        {
+          "@type": "SoftwareApplication",
+          name: "ENTRO — AI Growth Systems",
+          applicationCategory: "BusinessApplication",
+          url: "https://entro.buildicy.com",
+          description:
+            "Buildicy's AI-powered business growth platform for managing incoming enquiries, qualifying leads, automating follow-ups, and converting enquiries into customers.",
+        },
+        {
+          "@type": "SoftwareApplication",
+          name: "Oru Box",
+          applicationCategory: "BusinessApplication",
+          description: "Independent digital product built within the Buildicy ecosystem.",
+        },
+        {
+          "@type": "SoftwareApplication",
+          name: "Markee",
+          applicationCategory: "BusinessApplication",
+          description: "Dedicated technology product developed under Buildicy.",
+        },
+        {
+          "@type": "SoftwareApplication",
+          name: "BizzBrain",
+          applicationCategory: "BusinessApplication",
+          description: "Intelligent business-focused product and business intelligence system within Buildicy.",
+        },
+        {
+          "@type": "SoftwareApplication",
+          name: "Neighbor",
+          applicationCategory: "SocialNetworkingApplication",
+          description: "Standalone product initiative developed under Buildicy.",
+        },
+        {
+          "@type": "SoftwareApplication",
+          name: "AI Voice CRM",
+          applicationCategory: "BusinessApplication",
+          description: "Voice-enabled AI customer relationship management system built by Buildicy.",
+        },
+      ],
+      subOrganization: [
+        {
+          "@type": "Organization",
+          name: "ENTRO",
+          description:
+            "Buildicy's AI Growth System for intelligent enquiry management, lead qualification, automated follow-ups, and business growth.",
+          url: "https://entro.buildicy.com",
+        },
+        {
+          "@type": "Organization",
+          name: "BuildTech",
+          description: "Custom software, ERP, CRM, web, and mobile application development.",
+          url: "https://portfolio.buildicy.com",
+        },
+        {
+          "@type": "Organization",
+          name: "Buildicy Organization Solutions",
+          description: "Dedicated development teams and extended engineering capacity.",
+          url: "https://org.buildicy.com",
+        },
+        {
+          "@type": "Organization",
+          name: "Buildicy EduTech",
+          description: "AI programs for college students, Kumaraguru Institution collaboration, and Grades 8–12 coding.",
+          url: "https://edtech.buildicy.com",
+        },
+      ],
     },
     {
-      "@type": "Organization",
-      name: "BuildTech",
-      url: "https://buildicy.com/verticals#buildtech",
-    },
-    {
-      "@type": "Organization",
-      name: "Buildicy Organization Solutions",
-      url: "https://buildicy.com/verticals#organization",
-    },
-    {
-      "@type": "Organization",
-      name: "Buildicy EduTech",
-      url: "https://buildicy.com/verticals#edutech",
+      "@type": "WebSite",
+      "@id": "https://buildicy.com/#website",
+      url: "https://buildicy.com",
+      name: "Buildicy",
+      description:
+        "The central technology company building AI-powered products, ENTRO AI Growth Systems, custom software, dedicated engineering teams, and future-ready education.",
+      publisher: { "@id": "https://buildicy.com/#organization" },
     },
   ],
 };
@@ -114,26 +200,42 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#09070f" },
-      { title: "Buildicy — Intelligent Products & Software Systems" },
+      { name: "theme-color", content: "#050507" },
+      {
+        name: "robots",
+        content:
+          "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
+      { title: "Buildicy — AI Growth Systems, Products & Software Systems" },
       {
         name: "description",
         content:
-          "Buildicy is a technology company building intelligent products, custom software systems, organizational solutions, and education technology initiatives.",
+          "Buildicy is a technology company building ENTRO (AI Growth Systems), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, custom software, dedicated teams, and EduTech.",
       },
       { name: "author", content: "Buildicy" },
       {
         property: "og:title",
-        content: "Buildicy — Intelligent Products & Software Systems",
+        content: "Buildicy — AI Growth Systems, Products & Software Systems",
       },
       {
         property: "og:description",
         content:
-          "Central corporate identity for Buildicy and its ecosystem: ENTRO, BuildTech, Organization Solutions, EduTech, and Portfolio.",
+          "Parent technology company behind ENTRO AI Growth Systems, Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, Custom Software, Dedicated Teams, and EduTech.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Buildicy" },
+      { property: "og:image", content: "https://buildicy.com/images/logo.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Buildicy — AI Growth Systems, Products & Software Systems",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Building AI Growth Systems (ENTRO), independent AI products, custom software, dedicated engineering teams, and future-ready education.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/logo.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -185,6 +287,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ChristmasModeProvider>
         <VisitorTracker />
+        <EngagementTracker />
         <Outlet />
       </ChristmasModeProvider>
     </QueryClientProvider>
