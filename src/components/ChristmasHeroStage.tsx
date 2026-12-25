@@ -832,10 +832,11 @@ export function ChristmasHeroStage({
 
       const baseY = height - 4;
       // Rail stretches seamlessly from the right edge of the Christmas tree B across UILDICY behind the Y hat!
-      const startX = width * 0.148;
-      const endX = width * 0.84;
-      const scale = clamp01((width - 260) / 760) * 0.56 + 0.44;
-      const maxDriftH = 8 + scale * 7;
+      const isNarrow = width < 460;
+      const startX = width * (isNarrow ? 0.138 : 0.148);
+      const endX = width * (isNarrow ? 0.855 : 0.84);
+      const scale = clamp01((width - 220) / 760) * 0.56 + 0.42;
+      const maxDriftH = (isNarrow ? 5 : 8) + scale * 7;
 
       // Crisp luminous horizontal snow-frost rail matching the reference hero line
       ctx.save();
@@ -1008,9 +1009,10 @@ export function ChristmasHeroStage({
     const drawStaticFestive = () => {
       ctx.clearRect(0, 0, width, height);
       const baseY = height - 4;
-      const startX = width * 0.148;
-      const endX = width * 0.84;
-      const scale = clamp01((width - 260) / 760) * 0.56 + 0.44;
+      const isNarrow = width < 460;
+      const startX = width * (isNarrow ? 0.138 : 0.148);
+      const endX = width * (isNarrow ? 0.855 : 0.84);
+      const scale = clamp01((width - 220) / 760) * 0.56 + 0.42;
 
       ctx.save();
       ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
@@ -1048,8 +1050,38 @@ export function ChristmasHeroStage({
     if (reducedMotion) {
       drawStaticFestive();
     } else {
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(frame);
+      let inView = true;
+      let visible = !document.hidden;
+      const sync = () => {
+        const run = inView && visible;
+        if (run && !rafId) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(frame);
+        } else if (!run && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          sync();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(canvas);
+      const onVis = () => {
+        visible = !document.hidden;
+        sync();
+      };
+      document.addEventListener("visibilitychange", onVis);
+      sync();
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        io.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        ro.disconnect();
+      };
     }
 
     return () => {
@@ -1068,11 +1100,14 @@ export function ChristmasHeroStage({
             aria-hidden="true"
           />
           <img
-            src="/images/santa-hat.png"
+            src="/images/santa-hat.webp"
             alt=""
             className="hero-santa-hat"
             aria-hidden="true"
             decoding="async"
+            fetchPriority="high"
+            width={560}
+            height={410}
           />
         </>
       )}

@@ -34,15 +34,15 @@ const COLLABORATED_BRAND_LOGOS: Array<{
   {
     id: "j-impact",
     name: "J-Impact",
-    src: "/images/brands/j-impact.png",
+    src: "/images/brands/j-impact.webp",
     wide: true,
     lightReady: true,
   },
   {
     id: "oru-box",
     name: "Oru Box",
-    src: "/images/products/orubox-wordmark.png",
-    icon: "/images/products/orubox-icon.png",
+    src: "/images/products/orubox-wordmark.webp",
+    icon: "/images/products/orubox-icon.webp",
     wide: true,
   },
   {
@@ -86,19 +86,19 @@ type LenisController = {
 
 const VERTICAL_MEDIA: Record<BusinessVertical["id"], { src: string; alt: string }> = {
   entro: {
-    src: "/images/vertical-entro.jpg",
+    src: "/images/vertical-entro.webp",
     alt: "ENTRO AI Growth System visual featuring AI platform",
   },
   buildtech: {
-    src: "/images/vertical-buildtech.jpg",
+    src: "/images/vertical-buildtech.webp",
     alt: "BuildTech custom software, web platforms, and digital systems visual",
   },
   organization: {
-    src: "/images/vertical-organization.jpg",
+    src: "/images/vertical-organization.webp",
     alt: "Organization Solutions team collaboration and enterprise platform visual",
   },
   edutech: {
-    src: "/images/vertical-edutech.jpg",
+    src: "/images/vertical-edutech.webp",
     alt: "Buildicy EduTech students and creators learning together",
   },
 };
@@ -165,29 +165,59 @@ const homeFaqSchema = {
         text: "Buildicy operates four core verticals: AI Growth Systems (entro.buildicy.com), Custom Software Development (portfolio.buildicy.com), EduTech (edtech.buildicy.com, including training 600+ students at Kumaraguru Institution and Grades 8–12 online coding), and Dedicated Development Teams (org.buildicy.com).",
       },
     },
+    {
+      "@type": "Question",
+      name: "Where is Buildicy based?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Buildicy is headquartered in Coimbatore, Tamil Nadu, India, and collaborates with startups, enterprises, and educational institutions across India.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does Buildicy serve clients across India?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. From Coimbatore, Buildicy serves businesses Pan-India — including Chennai, Bengaluru, Hyderabad, Mumbai, Pune, Delhi NCR, Kochi, Kolkata, Ahmedabad, and Jaipur — delivering AI Growth Systems (ENTRO), custom software, dedicated engineering teams, and online EduTech programs.",
+      },
+    },
   ],
 };
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Buildicy — AI Growth Systems, Products & Software Systems" },
+      { title: "Buildicy — AI Growth Systems & Software Company | Coimbatore & India" },
       {
         name: "description",
         content:
-          "Buildicy is a technology company building ENTRO AI Growth Systems, Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, custom software, dedicated teams, and EduTech.",
+          "Based in Coimbatore, Tamil Nadu and serving Pan-India, Buildicy builds ENTRO AI Growth Systems, Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, custom software, dedicated teams, and EduTech.",
       },
       {
         property: "og:title",
-        content: "Buildicy — AI Growth Systems, Products & Software Systems",
+        content: "Buildicy — AI Growth Systems & Software Company | Coimbatore & India",
       },
       {
         property: "og:description",
         content:
-          "Home of ENTRO (AI Growth System), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, Custom Software, Dedicated Teams, and EduTech.",
+          "Coimbatore-based technology company serving clients across India with ENTRO AI Growth Systems, custom software, dedicated engineering teams, and EduTech.",
       },
       { property: "og:url", content: "https://buildicy.com/" },
+      { property: "og:image", content: "https://buildicy.com/images/vertical-entro.webp" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Buildicy — AI Growth Systems & Software Company | Coimbatore & India" },
+      {
+        name: "twitter:description",
+        content:
+          "Coimbatore-based technology company serving clients across India with ENTRO AI Growth Systems, custom software, dedicated engineering teams, and EduTech.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/vertical-entro.webp" },
+      {
+        name: "keywords",
+        content:
+          "Buildicy, AI company Coimbatore, software development company Coimbatore, software company Tamil Nadu, AI automation India, ENTRO, custom software development India, dedicated development teams India, EduTech India, Chennai, Bengaluru, Hyderabad, Mumbai, Pune, Delhi NCR, Kochi",
+      },
     ],
     links: [
       { rel: "canonical", href: "https://buildicy.com/" },
@@ -507,10 +537,13 @@ function Home() {
                     <span className="hero-tree-b-slot__spacer">{char}</span>
                     <span className="hero-tree-b-media">
                       <img
-                        src="/images/christmas-tree-b.png"
+                        src="/images/christmas-tree-b.webp"
                         alt=""
                         className="hero-tree-b__img"
                         decoding="async"
+                        fetchPriority="high"
+                        width={560}
+                        height={657}
                       />
                       <ChristmasTreeBLights />
                     </span>
@@ -684,6 +717,7 @@ function Home() {
                     src={activeProduct.icon}
                     alt={`${activeProduct.name} icon`}
                     className="product-ref-icon"
+                    loading="lazy"
                     decoding="async"
                   />
                 )}
@@ -692,6 +726,7 @@ function Home() {
                     src={activeProduct.logo}
                     alt={`${activeProduct.name} logo`}
                     className="product-ref-logo"
+                    loading="lazy"
                     decoding="async"
                   />
                 ) : (
@@ -804,6 +839,7 @@ function Home() {
                         aria-hidden="true"
                         className="brand-logo-tile__icon"
                         loading="lazy"
+                        decoding="async"
                       />
                     ) : null}
                     <img
@@ -811,6 +847,7 @@ function Home() {
                       alt={brand.name}
                       className={`brand-logo-tile__img${brand.lightReady ? " brand-logo-tile__img--light-ready" : ""}`}
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 ))}

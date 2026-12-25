@@ -10,27 +10,48 @@ const CATEGORIES = ["All", "Announcements", "Products", "Education", "Engineerin
 export const Route = createFileRoute("/insights")({
   head: () => ({
     meta: [
-      { title: "Insights & Updates — Buildicy" },
+      { title: "Insights & Updates — Buildicy | AI, Software & EduTech India" },
       {
         name: "description",
         content:
-          "Company announcements, product updates on ENTRO, institutional education initiatives, and engineering insights from Buildicy.",
+          "Announcements, ENTRO updates, institutional education initiatives in Coimbatore, and engineering insights for startups and businesses across India.",
       },
-      { property: "og:title", content: "Insights & Updates — Buildicy" },
+      { property: "og:title", content: "Insights & Updates — Buildicy | AI, Software & EduTech India" },
       {
         property: "og:description",
         content:
-          "Company announcements, ENTRO updates, institutional education initiatives, and engineering insights from Buildicy.",
+          "Company announcements, ENTRO updates, and AI engineering insights from Coimbatore for Pan-India teams.",
       },
       { property: "og:url", content: "https://buildicy.com/insights" },
-      { name: "twitter:title", content: "Insights & Updates — Buildicy" },
+      { property: "og:image", content: "https://buildicy.com/images/vertical-entro.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Insights & Updates — Buildicy | AI, Software & EduTech India" },
       {
         name: "twitter:description",
         content:
-          "Company announcements, ENTRO updates, institutional education initiatives, and engineering insights from Buildicy.",
+          "Company announcements, ENTRO updates, and AI engineering insights from Coimbatore for Pan-India teams.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/vertical-entro.webp" },
+      {
+        name: "keywords",
+        content:
+          "Buildicy insights, AI growth India, ENTRO updates, Coimbatore tech blog, EduTech Tamil Nadu, software engineering India",
       },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/insights" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://buildicy.com/" },
+            { "@type": "ListItem", position: 2, name: "Insights", item: "https://buildicy.com/insights" },
+          ],
+        }),
+      },
+    ],
   }),
   component: InsightsPage,
 });

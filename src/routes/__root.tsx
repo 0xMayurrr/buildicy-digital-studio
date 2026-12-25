@@ -30,8 +30,29 @@ const organizationSchema = {
       },
       foundingDate: "2026-02",
       email: "hello@buildicy.com",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Coimbatore",
+        addressRegion: "Tamil Nadu",
+        addressCountry: "IN",
+      },
+      areaServed: [
+        { "@type": "Country", name: "India" },
+        { "@type": "City", name: "Coimbatore" },
+        { "@type": "State", name: "Tamil Nadu" },
+        { "@type": "City", name: "Chennai" },
+        { "@type": "City", name: "Bengaluru" },
+        { "@type": "City", name: "Hyderabad" },
+        { "@type": "City", name: "Mumbai" },
+        { "@type": "City", name: "Pune" },
+        { "@type": "City", name: "New Delhi" },
+        { "@type": "City", name: "Kochi" },
+        { "@type": "City", name: "Kolkata" },
+        { "@type": "City", name: "Ahmedabad" },
+        { "@type": "City", name: "Jaipur" },
+      ],
       description:
-        "Buildicy is a parent technology company building AI Growth Systems (ENTRO), independent AI products (Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM), custom software, dedicated development teams, and EduTech initiatives.",
+        "Buildicy is a Coimbatore-based technology company serving businesses and institutions across India with AI Growth Systems (ENTRO), independent AI products (Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM), custom software, dedicated development teams, and EduTech initiatives.",
       knowsAbout: [
         "AI Growth Systems",
         "ENTRO",
@@ -47,7 +68,8 @@ const organizationSchema = {
         "@type": "ContactPoint",
         email: "hello@buildicy.com",
         contactType: "customer support",
-        availableLanguage: ["English"],
+        areaServed: "IN",
+        availableLanguage: ["English", "Tamil"],
       },
       sameAs: [
         "https://entro.buildicy.com",
@@ -124,12 +146,46 @@ const organizationSchema = {
       ],
     },
     {
+      "@type": "ProfessionalService",
+      "@id": "https://buildicy.com/#localbusiness",
+      name: "Buildicy",
+      url: "https://buildicy.com",
+      image: "https://buildicy.com/images/logo.png",
+      email: "hello@buildicy.com",
+      priceRange: "$$",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Coimbatore",
+        addressRegion: "Tamil Nadu",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 11.0168,
+        longitude: 76.9558,
+      },
+      areaServed: [
+        { "@type": "Country", name: "India" },
+        { "@type": "City", name: "Coimbatore" },
+        { "@type": "State", name: "Tamil Nadu" },
+        { "@type": "City", name: "Chennai" },
+        { "@type": "City", name: "Bengaluru" },
+        { "@type": "City", name: "Hyderabad" },
+        { "@type": "City", name: "Mumbai" },
+        { "@type": "City", name: "Pune" },
+        { "@type": "City", name: "New Delhi" },
+        { "@type": "City", name: "Kochi" },
+      ],
+      parentOrganization: { "@id": "https://buildicy.com/#organization" },
+    },
+    {
       "@type": "WebSite",
       "@id": "https://buildicy.com/#website",
       url: "https://buildicy.com",
       name: "Buildicy",
+      inLanguage: "en-IN",
       description:
-        "The central technology company building AI-powered products, ENTRO AI Growth Systems, custom software, dedicated engineering teams, and future-ready education.",
+        "Coimbatore-based technology company serving Pan-India with AI-powered products, ENTRO AI Growth Systems, custom software, dedicated engineering teams, and future-ready education.",
       publisher: { "@id": "https://buildicy.com/#organization" },
     },
   ],
@@ -213,6 +269,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Buildicy is a technology company building ENTRO (AI Growth Systems), Oru Box, Markee, BizzBrain, Neighbor, AI Voice CRM, custom software, dedicated teams, and EduTech.",
       },
       { name: "author", content: "Buildicy" },
+      { name: "geo.region", content: "IN-TN" },
+      { name: "geo.placename", content: "Coimbatore, Tamil Nadu, India" },
+      { name: "geo.position", content: "11.0168;76.9558" },
+      { name: "ICBM", content: "11.0168, 76.9558" },
+      { property: "og:locale", content: "en_IN" },
       {
         property: "og:title",
         content: "Buildicy — AI Growth Systems, Products & Software Systems",
@@ -268,7 +329,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <head>
         <HeadContent />
       </head>

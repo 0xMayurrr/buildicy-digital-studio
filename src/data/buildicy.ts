@@ -183,8 +183,8 @@ export const BUILDICY_PRODUCTS: ProductItem[] = [
     tagline: "Independent product under the Buildicy ecosystem.",
     description:
       "Built within Buildicy's product ecosystem to deliver a focused, standalone digital solution.",
-    logo: "/images/products/orubox-wordmark.png",
-    icon: "/images/products/orubox-icon.png",
+    logo: "/images/products/orubox-wordmark.webp",
+    icon: "/images/products/orubox-icon.webp",
     statusLabel: "Buildicy Ecosystem Product",
   },
   {

@@ -37,7 +37,7 @@ function applyFavicon(christmasMode: boolean) {
     'link[rel="icon"][type="image/png"]',
   );
   if (pngLink) {
-    pngLink.href = christmasMode ? "/favicon.png" : "/images/logo-normal.png";
+    pngLink.href = christmasMode ? "/favicon.png" : "/images/logo-normal.webp";
   }
 
   const appleLink = document.querySelector<HTMLLinkElement>(
@@ -46,7 +46,7 @@ function applyFavicon(christmasMode: boolean) {
   if (appleLink) {
     appleLink.href = christmasMode
       ? "/apple-touch-icon.png"
-      : "/images/logo-normal.png";
+      : "/images/logo-normal.webp";
   }
 }
 

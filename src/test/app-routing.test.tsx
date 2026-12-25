@@ -14,6 +14,9 @@ const CORPORATE_ROUTES = [
   "/work",
   "/insights",
   "/contact",
+  "/locations",
+  "/locations/coimbatore",
+  "/locations/bengaluru",
   "/admin",
 ];
 

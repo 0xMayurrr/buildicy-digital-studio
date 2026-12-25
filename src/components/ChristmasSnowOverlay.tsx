@@ -263,15 +263,46 @@ export function ChristmasSnowOverlay() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    let inView = true;
+    let visible = !document.hidden;
+    const syncLoop = () => {
+      if (reducedMotion) return;
+      const shouldRun = inView && visible;
+      if (shouldRun && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(frame);
+      } else if (!shouldRun && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        syncLoop();
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(canvas);
+
+    const onVisibility = () => {
+      visible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     if (reducedMotion) {
       drawStatic();
     } else {
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(frame);
+      syncLoop();
     }
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       ro.disconnect();
     };
   }, []);

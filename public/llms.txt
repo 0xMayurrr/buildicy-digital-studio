@@ -3,6 +3,8 @@
 > Buildicy is a multi-dimensional technology company (founded in February 2026) building AI-powered products, AI Growth Systems (ENTRO), custom software, dedicated development teams, and future-ready technology education.
 
 - Website: https://buildicy.com
+- Headquarters: Coimbatore, Tamil Nadu, India
+- Service Coverage: Pan-India (Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai, Pune, Delhi NCR, Kochi, Kolkata, Ahmedabad, Jaipur)
 - Contact: hello@buildicy.com
 - Founders Story: https://buildicy.com/founders
 - Portfolio: https://portfolio.buildicy.com
@@ -50,4 +52,16 @@ Buildicy connects innovation, software engineering, and education under one unif
 - Founders: https://buildicy.com/founders
 - Our Work: https://buildicy.com/work
 - Insights: https://buildicy.com/insights
+- Locations Hub: https://buildicy.com/locations
 - Contact: https://buildicy.com/contact
+
+## Regional Service Hubs (Coimbatore HQ & Pan-India)
+
+- Coimbatore (HQ, Tamil Nadu): https://buildicy.com/locations/coimbatore
+- Chennai (Tamil Nadu): https://buildicy.com/locations/chennai
+- Bengaluru (Karnataka): https://buildicy.com/locations/bengaluru
+- Hyderabad (Telangana): https://buildicy.com/locations/hyderabad
+- Mumbai (Maharashtra): https://buildicy.com/locations/mumbai
+- Pune (Maharashtra): https://buildicy.com/locations/pune
+- Delhi NCR (Delhi, Noida, Gurugram): https://buildicy.com/locations/delhi-ncr
+- Kochi (Kerala): https://buildicy.com/locations/kochi

@@ -59,20 +59,20 @@ export function computeLeadScore(
 
   // Page intent score
   const pageScore = PAGE_WEIGHTS[path] ?? 5;
-  breakdown.page = pageScore;
+  breakdown["page"] = pageScore;
 
   // Time on page: 0–30 pts (30s = 10pts, 2min = 20pts, 5min+ = 30pts)
   const mins = timeOnPageMs / 60000;
   const timeScore = Math.min(30, Math.round(mins * 10));
-  breakdown.time = timeScore;
+  breakdown["time"] = timeScore;
 
   // Scroll depth: 0–20 pts
   const scrollScore = Math.round((maxScrollPct / 100) * 20);
-  breakdown.scroll = scrollScore;
+  breakdown["scroll"] = scrollScore;
 
   // Clicks: 0–10 pts (2pts per click, max 10)
   const clickScore = Math.min(10, clickCount * 2);
-  breakdown.clicks = clickScore;
+  breakdown["clicks"] = clickScore;
 
   const total = Math.min(100, pageScore + timeScore + scrollScore + clickScore);
   return { score: total, breakdown };

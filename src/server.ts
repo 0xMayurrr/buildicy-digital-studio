@@ -9,6 +9,37 @@ type ServerEntry = {
 
 let serverEntry: ServerEntry | undefined;
 
+const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
+  ["x-content-type-options", "nosniff"],
+  ["x-frame-options", "DENY"],
+  ["referrer-policy", "strict-origin-when-cross-origin"],
+  [
+    "permissions-policy",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  ],
+  ["cross-origin-opener-policy", "same-origin"],
+  [
+    "strict-transport-security",
+    "max-age=31536000; includeSubDomains; preload",
+  ],
+];
+
+function applySecurityHeaders(response: Response): Response {
+  try {
+    const headers = new Headers(response.headers);
+    for (const [key, value] of SECURITY_HEADERS) {
+      if (!headers.has(key)) headers.set(key, value);
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  } catch {
+    return response;
+  }
+}
+
 // Cache the loaded module, not the pending import: on Workers a promise shared across
 // requests never settles if the request that created it is cancelled.
 async function getServerEntry(): Promise<ServerEntry> {
@@ -52,13 +83,16 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return applySecurityHeaders(normalized);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return applySecurityHeaders(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };

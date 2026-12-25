@@ -8,27 +8,48 @@ import { moveMagnet, resetMagnet } from "../lib/motion";
 export const Route = createFileRoute("/work")({
   head: () => ({
     meta: [
-      { title: "Our Work & Achievements — Buildicy" },
+      { title: "Our Work & Achievements — Buildicy | Coimbatore & Pan-India" },
       {
         name: "description",
         content:
-          "Verified milestones, product developments, institutional training at Kumaraguru Institution (600 students), and direct link to portfolio.buildicy.com.",
+          "Verified milestones from Coimbatore and across India — including AI training for 600+ students at Kumaraguru Institution, ENTRO, and custom software delivery.",
       },
-      { property: "og:title", content: "Our Work & Achievements — Buildicy" },
+      { property: "og:title", content: "Our Work & Achievements — Buildicy | Coimbatore & Pan-India" },
       {
         property: "og:description",
         content:
-          "Verified milestones, product developments, and 600+ students trained at Kumaraguru Institution.",
+          "Verified product developments and 600+ students trained at Kumaraguru Institution, Coimbatore — serving clients Pan-India.",
       },
       { property: "og:url", content: "https://buildicy.com/work" },
-      { name: "twitter:title", content: "Our Work & Achievements — Buildicy" },
+      { property: "og:image", content: "https://buildicy.com/images/vertical-buildtech.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Our Work & Achievements — Buildicy | Coimbatore & Pan-India" },
       {
         name: "twitter:description",
         content:
-          "Verified milestones, product developments, and 600+ students trained at Kumaraguru Institution.",
+          "Verified product developments and 600+ students trained at Kumaraguru Institution, Coimbatore — serving clients Pan-India.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/vertical-buildtech.webp" },
+      {
+        name: "keywords",
+        content:
+          "Buildicy work, Coimbatore software portfolio, Kumaraguru Institution AI training, software milestones India, ENTRO",
       },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/work" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://buildicy.com/" },
+            { "@type": "ListItem", position: 2, name: "Work", item: "https://buildicy.com/work" },
+          ],
+        }),
+      },
+    ],
   }),
   component: WorkPage,
 });
