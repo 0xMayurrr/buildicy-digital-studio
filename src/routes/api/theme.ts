@@ -6,7 +6,14 @@ export const Route = createFileRoute("/api/theme")({
     handlers: {
       GET: async () => {
         const state = await getChristmasMode();
-        return jsonResponse({ ok: true, ...state });
+        return jsonResponse(
+          { ok: true, ...state },
+          200,
+          {
+            "cache-control":
+              "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+          },
+        );
       },
     },
   },

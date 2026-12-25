@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE_META } from "../../data/buildicy";
 import {
+  extractClientIp,
   extractGeoInfo,
   extractReferrerHost,
   getEnv,
@@ -9,6 +10,7 @@ import {
   normalizePath,
   saveLead,
 } from "../../lib/analytics-server";
+import { checkRateLimit, isPayloadTooLarge } from "../../lib/security";
 
 async function sendEmailNotification(payload: {
   name: string;
@@ -69,6 +71,23 @@ export const Route = createFileRoute("/api/lead")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        if (isPayloadTooLarge(request, 32_768)) {
+          return jsonResponse({ ok: false, error: "Payload too large." }, 413);
+        }
+
+        const ip = extractClientIp(request);
+        const rl = checkRateLimit(`lead:${ip}`, 10, 600_000);
+        if (!rl.allowed) {
+          return jsonResponse(
+            {
+              ok: false,
+              error: "Too many enquiries sent. Please wait a few minutes and try again.",
+            },
+            429,
+            { "retry-after": String(rl.retryAfterSec) },
+          );
+        }
+
         let body: unknown;
         try {
           body = await request.json();

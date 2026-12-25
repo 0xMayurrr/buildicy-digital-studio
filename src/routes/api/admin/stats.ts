@@ -1,14 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   checkAdminAuth,
+  extractClientIp,
   getAdminStats,
   jsonResponse,
 } from "../../../lib/analytics-server";
+import { checkRateLimit } from "../../../lib/security";
 
 export const Route = createFileRoute("/api/admin/stats")({
   server: {
     handlers: {
       GET: async ({ request }) => {
+        const ip = extractClientIp(request);
+        const rl = checkRateLimit(`admin-stats:${ip}`, 30, 60_000);
+        if (!rl.allowed) {
+          return jsonResponse(
+            { ok: false, error: "Too many requests. Try again shortly." },
+            429,
+            { "retry-after": String(rl.retryAfterSec) },
+          );
+        }
+
         const auth = checkAdminAuth(request);
         if (!auth.ok) {
           return jsonResponse(

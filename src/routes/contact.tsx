@@ -7,30 +7,66 @@ import { CONTACT_ROUTES, SITE_META } from "../data/buildicy";
 import { readAttribution } from "../lib/analytics-client";
 import { moveMagnet, resetMagnet } from "../lib/motion";
 
+const contactPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: "Contact Buildicy",
+  url: "https://buildicy.com/contact",
+  description:
+    "Contact Buildicy in Coimbatore, Tamil Nadu for AI Growth Systems (ENTRO), custom software, dedicated engineering teams, and EduTech collaborations across India.",
+  mainEntity: {
+    "@type": "Organization",
+    "@id": "https://buildicy.com/#organization",
+    name: "Buildicy",
+    email: "hello@buildicy.com",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Coimbatore",
+      addressRegion: "Tamil Nadu",
+      addressCountry: "IN",
+    },
+    areaServed: { "@type": "Country", name: "India" },
+  },
+};
+
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Buildicy" },
+      { title: "Contact Buildicy — Coimbatore HQ & Pan-India Enquiries" },
       {
         name: "description",
         content:
-          "Reach Buildicy at hello@buildicy.com for business enquiries, technology partnerships, ENTRO, or institutional collaborations.",
+          "Contact Buildicy at hello@buildicy.com. Based in Coimbatore, Tamil Nadu and serving businesses and institutions across India for ENTRO, custom software, dedicated teams, and EduTech.",
       },
-      { property: "og:title", content: "Contact — Buildicy" },
+      { property: "og:title", content: "Contact Buildicy — Coimbatore HQ & Pan-India Enquiries" },
       {
         property: "og:description",
         content:
-          "Reach Buildicy at hello@buildicy.com for business enquiries, partnerships, ENTRO, or EduTech collaborations.",
+          "Reach Buildicy at hello@buildicy.com from Coimbatore, Tamil Nadu or anywhere in India for AI, software, teams, or EduTech.",
       },
       { property: "og:url", content: "https://buildicy.com/contact" },
-      { name: "twitter:title", content: "Contact — Buildicy" },
+      { property: "og:image", content: "https://buildicy.com/images/logo.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Contact Buildicy — Coimbatore HQ & Pan-India Enquiries" },
       {
         name: "twitter:description",
         content:
-          "Reach Buildicy at hello@buildicy.com for business enquiries, partnerships, ENTRO, or EduTech collaborations.",
+          "Reach Buildicy at hello@buildicy.com from Coimbatore, Tamil Nadu or anywhere in India for AI, software, teams, or EduTech.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/logo.png" },
+      {
+        name: "keywords",
+        content:
+          "contact Buildicy Coimbatore, hello@buildicy.com, hire development team India, AI automation enquiry Tamil Nadu, ENTRO demo India",
       },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/contact" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(contactPageSchema),
+      },
+    ],
   }),
   component: ContactPage,
 });
@@ -184,9 +220,9 @@ function ContactPage() {
 
         <div className="contact-editorial__body">
           <p className="contact-editorial__note">
-            Tell us what you&apos;re building — from AI Growth Systems and
-            custom software to dedicated engineering teams and EduTech
-            collaborations.
+            Based in Coimbatore, Tamil Nadu — partnering with startups,
+            businesses, and institutions across India on AI Growth Systems,
+            custom software, dedicated engineering teams, and EduTech.
           </p>
 
           <form className="contact-editorial__form" onSubmit={handleSubmit}>

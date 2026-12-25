@@ -2,23 +2,37 @@ import { createFileRoute } from "@tanstack/react-router";
 import { VerticalFlowPage } from "../../components/VerticalFlowPage";
 import { SITE_META } from "../../data/buildicy";
 
+const serviceSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Dedicated Development Teams",
+  serviceType: "Extended Software Engineering Teams",
+  url: "https://buildicy.com/verticals/dedicated-teams",
+  provider: { "@id": "https://buildicy.com/#organization", name: "Buildicy" },
+  areaServed: [
+    { "@type": "City", name: "Coimbatore" },
+    { "@type": "State", name: "Tamil Nadu" },
+    { "@type": "Country", name: "India" },
+  ],
+};
+
 export const Route = createFileRoute("/verticals/dedicated-teams")({
   head: () => ({
     meta: [
-      { title: "Dedicated Development Teams — Buildicy" },
+      { title: "Dedicated Development Teams in India | Coimbatore — Buildicy" },
       {
         name: "description",
         content:
-          "Your extended technology team. Buildicy provides dedicated developers, full-stack teams, backend/frontend engineering, mobile development, and ongoing technical support.",
+          "Hire dedicated full-stack, backend, frontend, and mobile development teams from Coimbatore, Tamil Nadu working as an extended engineering team for organizations across India.",
       },
       {
         property: "og:title",
-        content: "Dedicated Development Teams — Buildicy",
+        content: "Dedicated Development Teams in India | Coimbatore — Buildicy",
       },
       {
         property: "og:description",
         content:
-          "Dedicated full-stack, backend, frontend, and mobile development teams working as an extension of your organization.",
+          "Dedicated full-stack, backend, frontend, and mobile developers from Coimbatore serving startups and enterprises Pan-India.",
       },
       {
         property: "og:url",
@@ -26,22 +40,38 @@ export const Route = createFileRoute("/verticals/dedicated-teams")({
       },
       {
         property: "og:image",
-        content: "https://buildicy.com/images/vertical-organization.jpg",
+        content: "https://buildicy.com/images/vertical-organization.webp",
       },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "twitter:title",
-        content: "Dedicated Development Teams — Buildicy",
+        content: "Dedicated Development Teams in India | Coimbatore — Buildicy",
       },
       {
         name: "twitter:description",
         content:
-          "Dedicated full-stack, backend, frontend, and mobile development teams working as an extension of your organization.",
+          "Dedicated full-stack, backend, frontend, and mobile developers from Coimbatore serving startups and enterprises Pan-India.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://buildicy.com/images/vertical-organization.webp",
+      },
+      {
+        name: "keywords",
+        content:
+          "dedicated development teams India, hire developers Coimbatore, extended engineering team Tamil Nadu, full-stack team India, Buildicy",
       },
     ],
     links: [
       {
         rel: "canonical",
         href: "https://buildicy.com/verticals/dedicated-teams",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(serviceSchema),
       },
     ],
   }),
@@ -57,7 +87,7 @@ function DedicatedTeamsPage() {
       titleLine1="Dedicated"
       titleLine2="Teams."
       subtitle="Get a development team to build your idea."
-      heroImage="/images/vertical-organization.jpg"
+      heroImage="/images/vertical-organization.webp"
       heroAlt="Dedicated development team collaboration"
       statementSegments={[
         { text: "Organizations and founders may have a" },

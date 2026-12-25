@@ -15,8 +15,8 @@ type SiteFooterProps = {
 export function SiteFooter({ onBackToTop }: SiteFooterProps) {
   const { christmasMode } = useChristmasMode();
   const logoSrc = christmasMode
-    ? "/images/logo-christmas.png"
-    : "/images/logo-normal.png";
+    ? "/images/logo-christmas.webp"
+    : "/images/logo-normal.webp";
   const handleBackToTop = () => {
     if (onBackToTop) {
       onBackToTop();
@@ -53,6 +53,7 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
                 Verticals
               </Link>
               <Link to="/work">Work</Link>
+              <Link to="/locations">Locations</Link>
               <Link to="/contact">Contact</Link>
             </nav>
           </div>
@@ -80,8 +81,9 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
             </div>
 
             <p className="site-footer__about">
-              Building AI Growth Systems, custom software, dedicated engineering
-              teams, and technology education.
+              Based in Coimbatore, Tamil Nadu — serving businesses and
+              institutions across India with AI Growth Systems, custom software,
+              dedicated engineering teams, and technology education.
             </p>
           </div>
 
@@ -154,7 +156,25 @@ export function SiteFooter({ onBackToTop }: SiteFooterProps) {
 
           <div className="site-footer__meta">
             <span>© {new Date().getFullYear()} BUILDICY</span>
-            <span>BUILDICY.COM · ALL RIGHTS RESERVED</span>
+            <span>COIMBATORE, TAMIL NADU · PAN-INDIA</span>
+            <Link to="/locations/$city" params={{ city: "coimbatore" }} className="hover:text-white">
+              Coimbatore
+            </Link>
+            <Link to="/locations/$city" params={{ city: "chennai" }} className="hover:text-white">
+              Chennai
+            </Link>
+            <Link to="/locations/$city" params={{ city: "bengaluru" }} className="hover:text-white">
+              Bengaluru
+            </Link>
+            <Link to="/locations/$city" params={{ city: "hyderabad" }} className="hover:text-white">
+              Hyderabad
+            </Link>
+            <Link to="/locations/$city" params={{ city: "mumbai" }} className="hover:text-white">
+              Mumbai
+            </Link>
+            <Link to="/locations" className="hover:text-white">
+              All Locations
+            </Link>
           </div>
         </div>
       </div>

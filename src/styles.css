@@ -300,6 +300,15 @@ textarea:focus-visible {
   cursor: pointer;
 }
 
+.mobile-menu-btn {
+  display: none;
+}
+
+.site-header.is-menu-open {
+  color: var(--foreground);
+  background: transparent;
+}
+
 .menu-toggle svg {
   width: 19px;
   height: 19px;
@@ -2325,6 +2334,21 @@ textarea:focus-visible {
   mix-blend-mode: screen;
 }
 
+@media (max-width: 640px) {
+  .site-footer__xmas-scene {
+    margin-top: 20px;
+    aspect-ratio: 1600 / 631;
+    height: auto;
+    mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 100%);
+  }
+
+  .site-footer__xmas-img {
+    object-fit: cover;
+    object-position: center bottom;
+  }
+}
+
 @media (max-width: 960px) {
   .site-footer__top {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2617,12 +2641,32 @@ textarea:focus-visible {
     display: none;
   }
 
-  .hero-section {
-    min-height: 94svh;
+  .mobile-menu-btn {
+    display: inline-flex;
   }
 
-  .hero-title {
-    font-size: clamp(72px, 18vw, 160px);
+  .hero-section {
+    min-height: 92svh;
+    padding: 108px 20px 104px;
+  }
+
+  .hero-title-stage {
+    --hero-word-size: clamp(46px, 14.2vw, 118px);
+    font-size: var(--hero-word-size);
+  }
+
+  .hero-christmas-canvas {
+    height: 0.92em;
+  }
+
+  .hero-eyebrow--christmas {
+    margin-bottom: clamp(58px, 11vw, 92px);
+  }
+
+  .hero-santa-hat {
+    width: 0.54em;
+    top: 0.02em;
+    right: -0.15em;
   }
 
   .work-intro {
@@ -2733,21 +2777,34 @@ textarea:focus-visible {
   }
 
   .hero-section {
-    min-height: 92svh;
-    padding: 96px 20px 110px;
+    min-height: 90svh;
+    padding: 96px 18px 98px;
   }
 
-  .hero-title {
-    font-size: clamp(56px, 15vw, 96px);
+  .hero-title-stage {
+    --hero-word-size: clamp(38px, 12.8vw, 72px);
+    font-size: var(--hero-word-size);
+  }
+
+  .hero-christmas-canvas {
+    left: -1%;
+    width: 102%;
+    height: 1.15em;
+  }
+
+  .hero-santa-hat {
+    width: 0.52em;
+    top: 0.03em;
+    right: -0.13em;
   }
 
   .hero-eyebrow {
-    font-size: 10px;
+    font-size: 9.5px;
     letter-spacing: 0.14em;
   }
 
   .hero-eyebrow--christmas {
-    margin-bottom: clamp(44px, 10vw, 68px);
+    margin-bottom: clamp(54px, 13vw, 74px);
   }
 
   .hero-subtitle {
@@ -3718,6 +3775,7 @@ textarea:focus-visible {
 .admin-table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-table {
@@ -3878,6 +3936,21 @@ textarea:focus-visible {
   .admin-controls {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .admin-theme-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-panel__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-table-wrap {
+    margin: 0 -4px;
+    padding: 0 4px;
   }
 }
 

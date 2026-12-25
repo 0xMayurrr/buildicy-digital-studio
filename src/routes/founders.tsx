@@ -8,29 +8,48 @@ import { moveMagnet, resetMagnet } from "../lib/motion";
 export const Route = createFileRoute("/founders")({
   head: () => ({
     meta: [
-      { title: "The Founders — Buildicy Story & Vision" },
+      { title: "The Founders — Buildicy Story & Vision | Coimbatore, India" },
       {
         name: "description",
         content:
-          "The story behind Buildicy — why we started in February 2026, how we connect AI, engineering, and education, and where we are building next.",
+          "The story behind Buildicy in Coimbatore, Tamil Nadu — why we started in February 2026, how we connect AI, engineering, and education, and how we serve businesses across India.",
       },
-      { property: "og:title", content: "The Founders — Buildicy Story & Vision" },
+      { property: "og:title", content: "The Founders — Buildicy Story & Vision | Coimbatore, India" },
       {
         property: "og:description",
         content:
-          "Two friends. One shared vision. How Buildicy began in February 2026 across AI, software engineering, and education.",
+          "Two friends. One shared vision from Coimbatore, Tamil Nadu — building AI, software engineering, and EduTech for India.",
       },
       { property: "og:url", content: "https://buildicy.com/founders" },
-      { property: "og:image", content: "https://buildicy.com/images/founders.jpg" },
-      { name: "twitter:title", content: "The Founders — Buildicy Story & Vision" },
+      { property: "og:image", content: "https://buildicy.com/images/founders.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "The Founders — Buildicy Story & Vision | Coimbatore, India" },
       {
         name: "twitter:description",
         content:
-          "Two friends. One shared vision. How Buildicy began in February 2026 across AI, software engineering, and education.",
+          "Two friends. One shared vision from Coimbatore, Tamil Nadu — building AI, software engineering, and EduTech for India.",
       },
-      { name: "twitter:image", content: "https://buildicy.com/images/founders.jpg" },
+      { name: "twitter:image", content: "https://buildicy.com/images/founders.webp" },
+      {
+        name: "keywords",
+        content:
+          "Buildicy founders, Coimbatore tech startup, AI startup Tamil Nadu, software founders India, technology ecosystem India",
+      },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/founders" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://buildicy.com/" },
+            { "@type": "ListItem", position: 2, name: "Founders", item: "https://buildicy.com/founders" },
+          ],
+        }),
+      },
+    ],
   }),
   component: FoundersPage,
 });
@@ -154,7 +173,7 @@ function FoundersPage() {
 
         <figure className="founders-cinema-frame">
           <img
-            src="/images/founders.jpg"
+            src="/images/founders.webp"
             alt="The Founders of Buildicy"
             fetchPriority="high"
             decoding="async"

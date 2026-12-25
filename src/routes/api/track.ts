@@ -13,6 +13,7 @@ import {
   savePageView,
   trackPayloadSchema,
 } from "../../lib/analytics-server";
+import { checkRateLimit, isPayloadTooLarge } from "../../lib/security";
 
 export const Route = createFileRoute("/api/track")({
   server: {
@@ -21,6 +22,20 @@ export const Route = createFileRoute("/api/track")({
         const userAgent = request.headers.get("user-agent") ?? "";
         if (isBotUserAgent(userAgent)) {
           return jsonResponse({ ok: true, ignored: "bot" });
+        }
+
+        if (isPayloadTooLarge(request, 16_384)) {
+          return jsonResponse({ ok: false, error: "Payload too large." }, 413);
+        }
+
+        const ip = extractClientIp(request);
+        const rl = checkRateLimit(`track:${ip}`, 90, 60_000);
+        if (!rl.allowed) {
+          return jsonResponse(
+            { ok: false, error: "Rate limit exceeded." },
+            429,
+            { "retry-after": String(rl.retryAfterSec) },
+          );
         }
 
         let body: unknown;
@@ -44,7 +59,6 @@ export const Route = createFileRoute("/api/track")({
         }
 
         const visitDate = getUtcDateString();
-        const ip = extractClientIp(request);
         const geo = extractGeoInfo(request);
         const origin = new URL(request.url).origin;
 

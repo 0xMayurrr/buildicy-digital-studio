@@ -262,8 +262,38 @@ export function ChristmasFooterEffects() {
         draw(elapsed);
         rafId = window.requestAnimationFrame(frame);
       };
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(frame);
+      let inView = true;
+      let visible = !document.hidden;
+      const sync = () => {
+        const run = inView && visible;
+        if (run && !rafId) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(frame);
+        } else if (!run && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          sync();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(canvas);
+      const onVis = () => {
+        visible = !document.hidden;
+        sync();
+      };
+      document.addEventListener("visibilitychange", onVis);
+      sync();
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        io.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        ro.disconnect();
+      };
     }
 
     return () => {
@@ -437,8 +467,38 @@ export function ChristmasFooterScene() {
         draw(elapsed);
         rafId = window.requestAnimationFrame(frame);
       };
-      lastTime = performance.now();
-      rafId = window.requestAnimationFrame(frame);
+      let inView = true;
+      let visible = !document.hidden;
+      const sync = () => {
+        const run = inView && visible;
+        if (run && !rafId) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(frame);
+        } else if (!run && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+      const io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? true;
+          sync();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(canvas);
+      const onVis = () => {
+        visible = !document.hidden;
+        sync();
+      };
+      document.addEventListener("visibilitychange", onVis);
+      sync();
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        io.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+        ro.disconnect();
+      };
     }
 
     return () => {

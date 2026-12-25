@@ -319,10 +319,14 @@ function AdminDashboardPage() {
   };
 
   const chartData =
-    stats?.daily.map((d) => ({
+    (stats?.daily ?? []).map((d) => ({
       ...d,
       label: formatShortDate(d.date),
-    })) ?? [];
+    }));
+  const leadScores = stats?.leadScores ?? [];
+  const heatmapClicks = stats?.heatmapClicks ?? [];
+  const leads = stats?.leads ?? [];
+  const topLocations = stats?.topLocations ?? [];
 
   return (
     <main className="site-shell">
@@ -498,11 +502,11 @@ function AdminDashboardPage() {
                   <Globe aria-hidden="true" /> Top Location
                 </span>
                 <strong className="admin-kpi__value admin-kpi__value--sm">
-                  {stats?.topLocations[0]?.label ?? "—"}
+                  {topLocations[0]?.label ?? "—"}
                 </strong>
                 <span className="admin-kpi__sub">
-                  {stats?.topLocations[0]
-                    ? `${stats.topLocations[0].count} visits`
+                  {topLocations[0]
+                    ? `${topLocations[0].count} visits`
                     : "No visits yet"}
                 </span>
               </article>
@@ -608,14 +612,14 @@ function AdminDashboardPage() {
                   type="button"
                   className="contact-copy-btn"
                   onClick={handleExportLeadsCsv}
-                  disabled={!stats || stats.leads.length === 0}
+                  disabled={leads.length === 0}
                 >
                   <Download aria-hidden="true" />
                   Export CSV
                 </button>
               </div>
 
-              {!stats || stats.leads.length === 0 ? (
+              {leads.length === 0 ? (
                 <p className="admin-empty">
                   No leads captured yet. Submit the form on <code>/contact</code>{" "}
                   to test lead capture.
@@ -633,7 +637,7 @@ function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {stats.leads.map((lead) => (
+                      {leads.map((lead) => (
                         <tr key={lead.id}>
                           <td className="admin-table__nowrap">
                             {formatDateTime(lead.created_at)}
@@ -677,7 +681,7 @@ function AdminDashboardPage() {
                   Ranked by engagement across all pages
                 </span>
               </div>
-              {!stats || stats.leadScores.length === 0 ? (
+              {leadScores.length === 0 ? (
                 <p className="admin-empty">No engagement data yet. Visitors need to spend time on pages for scores to appear.</p>
               ) : (
                 <div className="admin-table-wrap">
@@ -693,7 +697,7 @@ function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {stats.leadScores.map((entry) => (
+                      {leadScores.map((entry) => (
                         <tr key={entry.visitorId}>
                           <td className="admin-table__nowrap" style={{ fontFamily: "monospace", fontSize: "11px", opacity: 0.7 }}>
                             {entry.visitorId.slice(0, 14)}…
@@ -741,13 +745,13 @@ function AdminDashboardPage() {
                   Most engaged page: <strong style={{ color: "var(--purple-soft)" }}>{stats?.heatmapPath ?? "/"}</strong>
                 </span>
               </div>
-              {!stats || stats.heatmapClicks.length === 0 ? (
+              {heatmapClicks.length === 0 ? (
                 <p className="admin-empty">No click data yet. Clicks will appear here once visitors interact with pages.</p>
               ) : (
                 <div className="admin-heatmap">
                   <div className="admin-heatmap__screen">
                     <div className="admin-heatmap__label">0%</div>
-                    {stats.heatmapClicks.map((click, i) => (
+                    {heatmapClicks.map((click, i) => (
                       <div
                         key={i}
                         className="admin-heatmap__dot"
@@ -761,7 +765,7 @@ function AdminDashboardPage() {
                     <div className="admin-heatmap__label admin-heatmap__label--bottom">100%</div>
                   </div>
                   <p className="admin-empty" style={{ marginTop: "12px" }}>
-                    {stats.heatmapClicks.length} clicks recorded on <code>{stats.heatmapPath}</code>
+                    {heatmapClicks.length} clicks recorded on <code>{stats?.heatmapPath ?? "/"}</code>
                   </p>
                 </div>
               )}

@@ -19,6 +19,8 @@ import { Route as ApiEngagementRouteImport } from './routes/api/engagement'
 import { Route as ApiLeadRouteImport } from './routes/api/lead'
 import { Route as ApiThemeRouteImport } from './routes/api/theme'
 import { Route as ApiTrackRouteImport } from './routes/api/track'
+import { Route as LocationsIndexRouteImport } from './routes/locations/index'
+import { Route as LocationsCityRouteImport } from './routes/locations/$city'
 import { Route as VerticalsAiGrowthSystemsRouteImport } from './routes/verticals/ai-growth-systems'
 import { Route as VerticalsCustomSoftwareRouteImport } from './routes/verticals/custom-software'
 import { Route as VerticalsDedicatedTeamsRouteImport } from './routes/verticals/dedicated-teams'
@@ -76,6 +78,16 @@ const ApiTrackRoute = ApiTrackRouteImport.update({
   path: '/api/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LocationsIndexRoute = LocationsIndexRouteImport.update({
+  id: '/locations/',
+  path: '/locations/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocationsCityRoute = LocationsCityRouteImport.update({
+  id: '/locations/$city',
+  path: '/locations/$city',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerticalsAiGrowthSystemsRoute =
   VerticalsAiGrowthSystemsRouteImport.update({
     id: '/verticals/ai-growth-systems',
@@ -119,10 +131,12 @@ export interface FileRoutesByFullPath {
   '/api/lead': typeof ApiLeadRoute
   '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
+  '/locations/$city': typeof LocationsCityRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
+  '/locations/': typeof LocationsIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/admin/theme': typeof ApiAdminThemeRoute
 }
@@ -137,10 +151,12 @@ export interface FileRoutesByTo {
   '/api/lead': typeof ApiLeadRoute
   '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
+  '/locations/$city': typeof LocationsCityRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
+  '/locations': typeof LocationsIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/admin/theme': typeof ApiAdminThemeRoute
 }
@@ -156,10 +172,12 @@ export interface FileRoutesById {
   '/api/lead': typeof ApiLeadRoute
   '/api/theme': typeof ApiThemeRoute
   '/api/track': typeof ApiTrackRoute
+  '/locations/$city': typeof LocationsCityRoute
   '/verticals/ai-growth-systems': typeof VerticalsAiGrowthSystemsRoute
   '/verticals/custom-software': typeof VerticalsCustomSoftwareRoute
   '/verticals/dedicated-teams': typeof VerticalsDedicatedTeamsRoute
   '/verticals/edutech': typeof VerticalsEdutechRoute
+  '/locations/': typeof LocationsIndexRoute
   '/api/admin/stats': typeof ApiAdminStatsRoute
   '/api/admin/theme': typeof ApiAdminThemeRoute
 }
@@ -176,10 +194,12 @@ export interface FileRouteTypes {
     | '/api/lead'
     | '/api/theme'
     | '/api/track'
+    | '/locations/$city'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
+    | '/locations/'
     | '/api/admin/stats'
     | '/api/admin/theme'
   fileRoutesByTo: FileRoutesByTo
@@ -194,10 +214,12 @@ export interface FileRouteTypes {
     | '/api/lead'
     | '/api/theme'
     | '/api/track'
+    | '/locations/$city'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
+    | '/locations'
     | '/api/admin/stats'
     | '/api/admin/theme'
   id:
@@ -212,10 +234,12 @@ export interface FileRouteTypes {
     | '/api/lead'
     | '/api/theme'
     | '/api/track'
+    | '/locations/$city'
     | '/verticals/ai-growth-systems'
     | '/verticals/custom-software'
     | '/verticals/dedicated-teams'
     | '/verticals/edutech'
+    | '/locations/'
     | '/api/admin/stats'
     | '/api/admin/theme'
   fileRoutesById: FileRoutesById
@@ -231,10 +255,12 @@ export interface RootRouteChildren {
   ApiLeadRoute: typeof ApiLeadRoute
   ApiThemeRoute: typeof ApiThemeRoute
   ApiTrackRoute: typeof ApiTrackRoute
+  LocationsCityRoute: typeof LocationsCityRoute
   VerticalsAiGrowthSystemsRoute: typeof VerticalsAiGrowthSystemsRoute
   VerticalsCustomSoftwareRoute: typeof VerticalsCustomSoftwareRoute
   VerticalsDedicatedTeamsRoute: typeof VerticalsDedicatedTeamsRoute
   VerticalsEdutechRoute: typeof VerticalsEdutechRoute
+  LocationsIndexRoute: typeof LocationsIndexRoute
   ApiAdminStatsRoute: typeof ApiAdminStatsRoute
   ApiAdminThemeRoute: typeof ApiAdminThemeRoute
 }
@@ -311,6 +337,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/locations/': {
+      id: '/locations/'
+      path: '/locations'
+      fullPath: '/locations/'
+      preLoaderRoute: typeof LocationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/locations/$city': {
+      id: '/locations/$city'
+      path: '/locations/$city'
+      fullPath: '/locations/$city'
+      preLoaderRoute: typeof LocationsCityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verticals/ai-growth-systems': {
       id: '/verticals/ai-growth-systems'
       path: '/verticals/ai-growth-systems'
@@ -367,10 +407,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiLeadRoute: ApiLeadRoute,
   ApiThemeRoute: ApiThemeRoute,
   ApiTrackRoute: ApiTrackRoute,
+  LocationsCityRoute: LocationsCityRoute,
   VerticalsAiGrowthSystemsRoute: VerticalsAiGrowthSystemsRoute,
   VerticalsCustomSoftwareRoute: VerticalsCustomSoftwareRoute,
   VerticalsDedicatedTeamsRoute: VerticalsDedicatedTeamsRoute,
   VerticalsEdutechRoute: VerticalsEdutechRoute,
+  LocationsIndexRoute: LocationsIndexRoute,
   ApiAdminStatsRoute: ApiAdminStatsRoute,
   ApiAdminThemeRoute: ApiAdminThemeRoute,
 }
