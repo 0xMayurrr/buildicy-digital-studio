@@ -17,6 +17,18 @@ export const Route = createFileRoute("/insights")({
           "Company announcements, product updates on ENTRO, institutional education initiatives, and engineering insights from Buildicy.",
       },
       { property: "og:title", content: "Insights & Updates — Buildicy" },
+      {
+        property: "og:description",
+        content:
+          "Company announcements, ENTRO updates, institutional education initiatives, and engineering insights from Buildicy.",
+      },
+      { property: "og:url", content: "https://buildicy.com/insights" },
+      { name: "twitter:title", content: "Insights & Updates — Buildicy" },
+      {
+        name: "twitter:description",
+        content:
+          "Company announcements, ENTRO updates, institutional education initiatives, and engineering insights from Buildicy.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/insights" }],
   }),

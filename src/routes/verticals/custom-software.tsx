@@ -15,6 +15,28 @@ export const Route = createFileRoute("/verticals/custom-software")({
         property: "og:title",
         content: "Custom Software Development (BuildTech) — Buildicy",
       },
+      {
+        property: "og:description",
+        content:
+          "Custom ERP, CRM, web applications, mobile apps, and business management systems engineered by Buildicy.",
+      },
+      {
+        property: "og:url",
+        content: "https://buildicy.com/verticals/custom-software",
+      },
+      {
+        property: "og:image",
+        content: "https://buildicy.com/images/vertical-buildtech.jpg",
+      },
+      {
+        name: "twitter:title",
+        content: "Custom Software Development (BuildTech) — Buildicy",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Custom ERP, CRM, web applications, mobile apps, and business management systems engineered by Buildicy.",
+      },
     ],
     links: [
       {

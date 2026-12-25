@@ -12,9 +12,23 @@ export const Route = createFileRoute("/founders")({
       {
         name: "description",
         content:
-          "The story behind Buildicy — why we started, how we connect AI, engineering, and education, and where we are building next.",
+          "The story behind Buildicy — why we started in February 2026, how we connect AI, engineering, and education, and where we are building next.",
       },
       { property: "og:title", content: "The Founders — Buildicy Story & Vision" },
+      {
+        property: "og:description",
+        content:
+          "Two friends. One shared vision. How Buildicy began in February 2026 across AI, software engineering, and education.",
+      },
+      { property: "og:url", content: "https://buildicy.com/founders" },
+      { property: "og:image", content: "https://buildicy.com/images/founders.jpg" },
+      { name: "twitter:title", content: "The Founders — Buildicy Story & Vision" },
+      {
+        name: "twitter:description",
+        content:
+          "Two friends. One shared vision. How Buildicy began in February 2026 across AI, software engineering, and education.",
+      },
+      { name: "twitter:image", content: "https://buildicy.com/images/founders.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://buildicy.com/founders" }],
   }),

@@ -15,6 +15,28 @@ export const Route = createFileRoute("/verticals/dedicated-teams")({
         property: "og:title",
         content: "Dedicated Development Teams — Buildicy",
       },
+      {
+        property: "og:description",
+        content:
+          "Dedicated full-stack, backend, frontend, and mobile development teams working as an extension of your organization.",
+      },
+      {
+        property: "og:url",
+        content: "https://buildicy.com/verticals/dedicated-teams",
+      },
+      {
+        property: "og:image",
+        content: "https://buildicy.com/images/vertical-organization.jpg",
+      },
+      {
+        name: "twitter:title",
+        content: "Dedicated Development Teams — Buildicy",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Dedicated full-stack, backend, frontend, and mobile development teams working as an extension of your organization.",
+      },
     ],
     links: [
       {
